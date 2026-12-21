@@ -614,7 +614,7 @@ function stepMorph(m, delay, n) {
 // ---------- Story timeline ----------
 //  carousel → burst → cake + Christmas trees → yoga woman spins in → party → scatter → carousel ...
 const PH = {
-  carousel: { dur: 5.0, next: 'explode', hold: true },
+  carousel: { dur: 12.0, next: 'explode', hold: true },   // carousel ride lasts ~12 s before turning into the cake
   explode:  { dur: 1.4, next: 'cake' },
   cake:     { dur: 2.6, next: 'spin' },
   spin:     { dur: 3.8, next: 'party' },
