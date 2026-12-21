@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>✨ Happy Birthday ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#05010f;font-family:'Poppins',system-ui,sans-serif;color:#fff;touch-action:none}
+  canvas{display:block}
+  #title{position:fixed;left:0;right:0;top:5%;text-align:center;pointer-events:none;opacity:0;transform:translateY(-12px) scale(.96);transition:opacity 1.2s ease,transform 1.2s ease}
+  #title.show{opacity:1;transform:none}
+  #title h1{margin:0;font-family:'Pacifico',cursive;font-weight:400;font-size:clamp(34px,9vw,80px);line-height:1.25;
+    background:linear-gradient(100deg,#ffd86b 0%,#fff 20%,#ff8fd0 40%,#b9a4ff 60%,#fff 80%,#ffd86b 100%);background-size:250% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;
+    filter:drop-shadow(0 0 12px rgba(255,150,220,.55))}
+  #title p{margin:.3em auto 0;color:#ffd9f2;text-shadow:0 0 10px #ff6fc5}
+  #dateText{font-weight:600;font-size:clamp(12px,3.3vw,18px);letter-spacing:.32em;text-transform:uppercase}
+  #wishText{font-style:italic;font-size:clamp(13px,3.6vw,20px);max-width:min(88vw,560px);line-height:1.45;opacity:.95}
+  @keyframes shine{to{background-position:-250% 0}}
+  #bar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:7px}
+  #bar button{font:600 13px 'Poppins',sans-serif;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 12px;
+    background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;white-space:nowrap}
+  #bar button:active{transform:scale(.94)}
+  #bar button.on{background:rgba(255,120,200,.3);border-color:rgba(255,160,220,.7)}
+  #hint{position:fixed;left:0;right:0;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 54px);text-align:center;font-size:12px;letter-spacing:.12em;color:rgba(255,255,255,.55);transition:opacity 1.5s;pointer-events:none}
+  body.light{background:#f5eefb;color:#3c2358}
+  body.light #title h1{background:linear-gradient(100deg,#d6358a 0%,#8a4fe0 25%,#e09a1a 50%,#8a4fe0 75%,#d6358a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 6px rgba(180,90,200,.25))}
+  body.light #title p{color:#9a3c78;text-shadow:none}
+  body.light #bar button{color:#4a2a6a;background:rgba(255,255,255,.65);border-color:rgba(120,80,160,.3)}
+  body.light #bar button.on{background:rgba(230,120,190,.3);border-color:rgba(200,90,160,.6)}
+  body.light #hint{color:rgba(70,40,100,.55)}
+  body.light #toast{background:rgba(255,255,255,.92);color:#3c2358}
+  #wishText{transition:opacity .6s}
+  #envWrap{position:fixed;right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);display:flex;flex-direction:column;align-items:center;gap:5px;z-index:5;animation:efloat 2.6s ease-in-out infinite}
+  #envBtn{position:relative;width:104px;height:72px;border:none;border-radius:10px;padding:0;cursor:pointer;overflow:hidden;
+    background:linear-gradient(160deg,#ffd6ea,#ff8fc8);box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 22px rgba(255,140,200,.85);animation:eglow 1.8s ease-in-out infinite}
+  #envBtn .eflap{position:absolute;left:0;top:0;width:100%;height:62%;background:linear-gradient(#ffc6e2,#ff9fcf);clip-path:polygon(0 0,100% 0,50% 100%);box-shadow:0 2px 3px rgba(0,0,0,.15)}
+  #envBtn .eseal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:26px;color:#d6246e;text-shadow:0 0 6px #fff}
+  #envWrap span.elabel{font-size:13px;font-weight:600;letter-spacing:.06em;color:#ffd9f2;text-shadow:0 0 8px #ff6fc5}
+  body.light #envWrap span.elabel{color:#b0407e;text-shadow:none}
+  @keyframes efloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+  @keyframes eglow{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 14px rgba(255,140,200,.6)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 42px rgba(255,140,200,1)}}
+  #letter{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,0,15,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:20}
+  #letter.show{display:flex}
+  .lwrap{position:relative;width:min(80vw,340px);height:min(54vw,230px);perspective:900px;transition:opacity .5s,transform .5s}
+  #letter.read .lwrap{opacity:0;transform:scale(.85)}
+  .lback,.lfront,.lflap,.lpaper{position:absolute;border-radius:10px}
+  .lback{inset:0;background:#f78cc0}
+  .lpaper{left:7%;right:7%;top:7%;height:86%;background:#fffaf3;z-index:2;transition:transform .9s cubic-bezier(.2,.8,.2,1);
+    background-image:repeating-linear-gradient(transparent 0 18px,rgba(214,53,138,.18) 18px 19px);background-position:0 30px}
+  #letter.out .lpaper{transform:translateY(-70%)}
+  .lfront{inset:0;z-index:3;background:linear-gradient(160deg,#ffd6ea,#ff8fc8);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+  .lflap{left:0;top:0;width:100%;height:62%;z-index:4;background:linear-gradient(#ffc6e2,#ff9fcf);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease}
+  #letter.open .lflap{transform:rotateX(180deg);z-index:1}
+  .lseal{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;font-size:30px;color:#d6246e;text-shadow:0 0 10px #fff;transition:opacity .3s}
+  #letter.open .lseal{opacity:0}
+  #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-44%) scale(.92);opacity:0;pointer-events:none;z-index:21;
+    width:min(88vw,440px);max-height:78vh;overflow:auto;box-sizing:border-box;padding:30px 24px 22px;border-radius:18px;
+    background:#fffaf3;color:#4a2a3a;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 34px rgba(255,150,210,.55);transition:opacity .6s,transform .6s}
+  #letter.read #card{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+  #card h2{font-family:'Pacifico',cursive;font-weight:400;color:#d6358a;margin:0 0 .5em;font-size:26px}
+  #ltext{font-size:15px;line-height:1.75;white-space:pre-line}
+  #lsign{text-align:right;font-family:'Pacifico',cursive;color:#8a4fe0;margin:1.1em 0 0;font-size:18px}
+  #lclose{position:absolute;top:6px;right:12px;border:none;background:none;font-size:28px;line-height:1;color:#c0789a;cursor:pointer}
+  #pwCard{display:none;position:relative;z-index:22;width:min(82vw,320px);box-sizing:border-box;padding:24px 22px 18px;border-radius:18px;text-align:center;
+    background:#fffaf3;color:#4a2a3a;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(255,150,210,.5)}
+  #letter.ask .lwrap{display:none}
+  #letter.ask #pwCard{display:block}
+  .pwLock{font-size:30px}
+  .pwT{font-family:'Pacifico',cursive;color:#d6358a;font-size:20px;margin:.2em 0 .7em}
+  #pwIn{width:100%;box-sizing:border-box;font:600 18px 'Poppins',sans-serif;letter-spacing:.18em;text-align:center;text-transform:uppercase;
+    padding:11px 12px;border-radius:12px;border:2px solid #f3b6d4;outline:none;color:#4a2a3a;background:#fff}
+  #pwIn:focus{border-color:#d6358a}
+  .pwHint{font-size:13px;color:#9a6a85;margin:.7em 0 .9em}
+  #pwGo{font:600 15px 'Poppins',sans-serif;color:#fff;border:none;border-radius:999px;padding:10px 26px;cursor:pointer;background:linear-gradient(135deg,#ff7ab8,#b36bff);box-shadow:0 4px 14px rgba(214,53,138,.4)}
+  #pwMsg{min-height:1.2em;font-size:13px;color:#c0407e;margin:.7em 0 0}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+  #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,8,40,.85);border:1px solid rgba(255,160,220,.5);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="title"><h1 id="titleText">Happy Birthday</h1><p id="dateText">January 4, 2027</p><p id="wishText"></p></div>
+<div id="hint">DRAG TO ROTATE · PINCH TO ZOOM</div>
+<div id="bar">
+  <button id="bCarousel" title="Carousel">🎠</button>
+  <button id="bCake" title="Cake">🎂</button>
+  <button id="bSave">📸 Save</button>
+  <button id="bTheme" title="Dark / light">☀️</button>
+  <button id="bSound" title="Music">🔇</button>
+  <button id="bAuto" class="on" title="Auto play">🔁</button>
+</div>
+<div id="envWrap"><button id="envBtn" aria-label="Open your letter"><span class="eflap"></span><span class="eseal">❤</span></button><span class="elabel">💌 Open me!</span></div>
+<div id="letter">
+  <div class="lwrap"><div class="lback"></div><div class="lpaper"></div><div class="lfront"></div><div class="lflap"></div><div class="lseal">❤</div></div>
+  <div id="pwCard"><div class="pwLock">🔒</div><p class="pwT">This letter is locked</p>
+    <input id="pwIn" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Password">
+    <p class="pwHint">Hint: your car plate 🚗</p><button id="pwGo">Open 💌</button><p id="pwMsg"></p></div>
+  <div id="card"><button id="lclose" aria-label="Close">×</button><h2>For you 💌</h2><div id="ltext"></div><p id="lsign"></p></div>
+</div>
+<div id="flash"></div>
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ---------- Text: ?name=...&msg=... ----------
+const params = new URLSearchParams(location.search);
+const who = (params.get('name') || '').trim().slice(0, 24);
+const titleText = who ? 'Happy Birthday, ' + who : 'Happy Birthday';
+const dateText = (params.get('date') || 'January 4, 2027').slice(0, 40);
+const WISHES = [
+  'May this year lift you higher than the silks — and always catch you softly ✨',
+  'Hang upside down, laugh right side up — here’s to a year full of both 🎂',
+  'Keep flying, keep shining — the whole sky is your stage ✨',
+  'To another year of graceful spins, brave flips, and soft landings 💫',
+  'Wishing you a year with more lift than gravity ✨'
+];
+let wishText = (params.get('msg') || WISHES[0]).slice(0, 120);
+document.getElementById('titleText').textContent = titleText;
+document.getElementById('dateText').textContent = dateText;
+const wishEl = document.getElementById('wishText');
+wishEl.textContent = wishText;
+if (!params.get('msg')) {                       // rotate through the wishes
+  let wi = 0;
+  setInterval(() => {
+    wishEl.style.opacity = 0;
+    setTimeout(() => { wi = (wi + 1) % WISHES.length; wishText = WISHES[wi]; wishEl.textContent = wishText; wishEl.style.opacity = 1; }, 650);
+  }, 6000);
+}
+
+// ---------- Renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x020007, 1);
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const photoScene = new THREE.Scene();          // drawn after the glow, so the yoga figure stays sharp
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 300);
+const TARGET = new THREE.Vector3(0, 3.5, 0);
+const K = 2 * Math.tan(THREE.MathUtils.degToRad(25));
+const fitDist = () => Math.max(13.4 / K, 10.8 / (K * (innerWidth / innerHeight)));
+camera.position.copy(TARGET).add(new THREE.Vector3(0, 0.3, 1).normalize().multiplyScalar(fitDist()));
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.rotateSpeed = 0.7;
+controls.minDistance = 4;
+controls.maxDistance = 50;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.7;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.3, 0.35);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------- Twinkling sparkle material ----------
+const sparkleVert = /* glsl */`
+  attribute vec3 aColor; attribute float aSize; attribute float aPhase;
+  uniform float uTime; uniform float uPR;
+  varying vec3 vColor; varying float vFlash;
+  void main(){
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    float tw = 0.65 + 0.35 * sin(uTime * (1.5 + aPhase * 2.0) + aPhase * 6.2831);
+    float flash = pow(max(0.0, sin(uTime * (0.6 + aPhase * 0.9) + aPhase * 50.0)), 40.0);
+    vFlash = flash; vColor = aColor;
+    gl_PointSize = aSize * uPR * (tw + flash * 3.0) * (30.0 / -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }`;
+const sparkleFrag = /* glsl */`
+  uniform float uOpacity; uniform float uLight;
+  varying vec3 vColor; varying float vFlash;
+  void main(){
+    vec2 c = gl_PointCoord - 0.5;
+    float d = length(c);
+    if (d > 0.5) discard;
+    float core = smoothstep(0.5, 0.0, d); core *= core;
+    float cx = (1.0 - smoothstep(0.0, 0.05, abs(c.x))) * (1.0 - smoothstep(0.0, 0.5, abs(c.y)));
+    float cy = (1.0 - smoothstep(0.0, 0.05, abs(c.y))) * (1.0 - smoothstep(0.0, 0.5, abs(c.x)));
+    float sp = (cx + cy) * vFlash;
+    if (uLight > 0.5) {                       // light mode: deeper colours, normal blending
+      vec3 base = pow(vColor, vec3(2.2)) * 0.7;
+      gl_FragColor = vec4(mix(base, vec3(0.9, 0.55, 0.08), min(sp, 1.0)), min(1.0, core * 1.8 + sp) * uOpacity);
+    } else {
+      gl_FragColor = vec4(vColor * core * 0.42 + vec3(1.0) * sp * 0.8, uOpacity);
+    }
+  }`;
+// Solid, lit points for the yoga figure (so her outfit and hair are readable)
+const solidVert = /* glsl */`
+  attribute vec3 aColor; attribute vec3 aNormal; attribute float aSize;
+  uniform float uPR;
+  varying vec3 vColor;
+  void main(){
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec3 n = normalize(normalMatrix * aNormal);
+    float diff = max(dot(n, normalize(vec3(0.45, 0.7, 0.6))), 0.0);
+    float rim = pow(1.0 - abs(n.z), 2.5);
+    vColor = aColor * (0.45 + 0.65 * diff) + vec3(1.0, 0.75, 0.95) * rim * 0.22;
+    gl_PointSize = aSize * uPR * (30.0 / -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }`;
+const solidFrag = /* glsl */`
+  uniform float uOpacity; varying vec3 vColor;
+  void main(){
+    vec2 c = gl_PointCoord - 0.5;
+    if (length(c) > 0.5) discard;
+    gl_FragColor = vec4(vColor, uOpacity);
+  }`;
+
+function makePoints(n, sizeMin, sizeMax, solid) {
+  const g = new THREE.BufferGeometry();
+  const size = new Float32Array(n), phase = new Float32Array(n);
+  for (let i = 0; i < n; i++) { size[i] = rand(sizeMin, sizeMax); phase[i] = Math.random(); }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uOpacity: { value: 1 }, uLight: { value: 0 } },
+    vertexShader: solid ? solidVert : sparkleVert, fragmentShader: solid ? solidFrag : sparkleFrag,
+    transparent: true, depthWrite: !!solid, blending: solid ? THREE.NormalBlending : THREE.AdditiveBlending
+  });
+  const p = new THREE.Points(g, mat);
+  p.frustumCulled = false;
+  return p;
+}
+
+// ---------- Math / sampling helpers ----------
+const TAU = Math.PI * 2;
+function rand(a = 0, b = 1) { return a + Math.random() * (b - a); }
+function setC(v, c, j = 0.12) { const k = 1 - j + Math.random() * j * 2; v.r = c[0] * k; v.g = c[1] * k; v.b = c[2] * k; }
+function unitVec() { const t = rand(0, TAU), z = rand(-1, 1), s = Math.sqrt(1 - z * z); return [s * Math.cos(t), s * Math.sin(t), z]; }
+function inBall(r) { const d = unitVec(), rr = r * Math.cbrt(Math.random()); return [d[0] * rr, d[1] * rr, d[2] * rr]; }
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+function build(n, parts) {
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), nrm = new Float32Array(n * 3), tag = new Uint8Array(n);
+  const total = parts.reduce((s, p) => s + p.w, 0);
+  const v = {};
+  for (let i = 0; i < n; i++) {
+    let k = Math.random() * total, part = parts[parts.length - 1];
+    for (const q of parts) { if ((k -= q.w) <= 0) { part = q; break; } }
+    v.tag = 0; v.nx = 0; v.ny = 1; v.nz = 0; part.f(v);
+    const j = i * 3;
+    pos[j] = v.x; pos[j + 1] = v.y; pos[j + 2] = v.z;
+    col[j] = v.r; col[j + 1] = v.g; col[j + 2] = v.b;
+    nrm[j] = v.nx; nrm[j + 1] = v.ny; nrm[j + 2] = v.nz; tag[i] = v.tag;
+  }
+  return { pos, col, nrm, tag };
+}
+
+const N = 10000;  // carousel / cake / trees / frames
+const M = 7000;   // aerial yoga figure
+
+// ---------- Palette ----------
+const GOLD = [1, 0.8, 0.3], WHITE = [1, 0.95, 0.88], PINK = [1, 0.42, 0.72], CREAM = [1, 0.82, 0.55], LILAC = [0.72, 0.58, 1];
+const MINT = [0.45, 1, 0.8], SKY = [0.5, 0.75, 1], RED = [1, 0.3, 0.35], ICING = [1, 0.97, 1];
+
+// ----- 1) Carousel -----
+const CY = 1.0;
+const CAR_R = 3.0, CAN_R = 3.35, POLE_R = 2.3;
+const stripe = (a, n, c1, c2) => (Math.floor(((a % TAU) + TAU) % TAU / TAU * n) % 2 ? c1 : c2);
+const SADDLES = [PINK, SKY, MINT, LILAC, CREAM, RED, SKY, PINK];
+function horse(v) {
+  const k = Math.floor(rand(0, 8)), a = k / 8 * TAU;
+  const t = [-Math.sin(a), 0, Math.cos(a)], n = [Math.cos(a), 0, Math.sin(a)];
+  const cx = Math.cos(a) * POLE_R, cy = 0.55 + CY, cz = Math.sin(a) * POLE_R;
+  let lx, ly, lz, col = WHITE;
+  const seg = (p, q, r) => { const s = Math.random(), o = inBall(r); return [p[0] + (q[0] - p[0]) * s + o[0], p[1] + (q[1] - p[1]) * s + o[1], (p[2] || 0) + ((q[2] || 0) - (p[2] || 0)) * s + o[2]]; };
+  const u = Math.random();
+  if (u < 0.42) { const d = unitVec(); lx = d[0] * 0.45; ly = d[1] * 0.2; lz = d[2] * 0.17; if (d[1] > 0.55) col = SADDLES[k]; }
+  else if (u < 0.55) [lx, ly, lz] = seg([0.32, 0.08], [0.52, 0.45], 0.08);
+  else if (u < 0.64) [lx, ly, lz] = seg([0.52, 0.45], [0.8, 0.34], 0.07);
+  else if (u < 0.69) { [lx, ly, lz] = seg([0.3, 0.2, 0], [0.5, 0.55, 0], 0.04); ly += 0.05; col = GOLD; }
+  else if (u < 0.92) {
+    const L = [[[0.3, -0.12, 0.08], [0.48, -0.3, 0.08], [0.36, -0.48, 0.08]], [[0.3, -0.12, -0.08], [0.45, -0.35, -0.08], [0.32, -0.5, -0.08]],
+               [[-0.3, -0.12, 0.08], [-0.42, -0.55, 0.08]], [[-0.3, -0.12, -0.08], [-0.36, -0.58, -0.08]]][Math.floor(rand(0, 4))];
+    const i = Math.floor(rand(0, L.length - 1)); [lx, ly, lz] = seg(L[i], L[i + 1], 0.035);
+  } else { [lx, ly, lz] = seg([-0.44, 0.06], [-0.72, -0.28], 0.05); col = GOLD; }
+  v.x = cx + t[0] * lx + n[0] * lz; v.y = cy + ly; v.z = cz + t[2] * lx + n[2] * lz;
+  setC(v, col, 0.06); v.tag = 2 + k;
+}
+const CAROUSEL = build(N, [
+  { w: 9, f: v => { const a = rand(0, TAU), rr = Math.sqrt(rand(0, CAR_R * CAR_R)); v.x = Math.cos(a) * rr; v.z = Math.sin(a) * rr; v.y = -1.8 + CY; setC(v, stripe(a, 16, PINK, WHITE)); } },
+  { w: 3, f: v => { const a = rand(0, TAU); v.x = Math.cos(a) * CAR_R; v.z = Math.sin(a) * CAR_R; v.y = rand(-2.15, -1.8) + CY; setC(v, GOLD); } },
+  { w: 1.2, f: v => { const a = Math.floor(rand(0, 40)) / 40 * TAU, o = inBall(0.06); v.x = Math.cos(a) * (CAR_R + 0.04) + o[0]; v.z = Math.sin(a) * (CAR_R + 0.04) + o[2]; v.y = -1.97 + CY + o[1]; setC(v, WHITE, 0.03); } },
+  { w: 2.5, f: v => { const a = rand(0, TAU), y = rand(-1.8, 3.0); v.x = Math.cos(a) * 0.35; v.z = Math.sin(a) * 0.35; v.y = y + CY; setC(v, Math.floor(y * 4) % 2 ? GOLD : WHITE); } },
+  { w: 14, f: v => { const a = rand(0, TAU), h = 1 - Math.sqrt(Math.random()), rr = CAN_R * (1 - h); v.x = Math.cos(a) * rr; v.z = Math.sin(a) * rr; v.y = 3.0 + h * 1.4 + CY; setC(v, stripe(a, 16, PINK, WHITE)); } },
+  { w: 4, f: v => { const a = rand(0, TAU); v.x = Math.cos(a) * CAN_R; v.z = Math.sin(a) * CAN_R; v.y = 3.0 + CY - Math.random() * (0.22 + 0.18 * Math.abs(Math.sin(a * 8))); setC(v, stripe(a, 16, MINT, PINK)); } },
+  { w: 1.5, f: v => { const a = Math.floor(rand(0, 48)) / 48 * TAU, o = inBall(0.06); v.x = Math.cos(a) * (CAN_R + 0.05) + o[0]; v.z = Math.sin(a) * (CAN_R + 0.05) + o[2]; v.y = 3.02 + CY + o[1]; setC(v, GOLD, 0.03); } },
+  { w: 0.6, f: v => { const o = inBall(0.17); v.x = o[0]; v.y = 4.6 + CY + o[1]; v.z = o[2]; setC(v, GOLD); } },
+  { w: 2.5, f: v => { const k = Math.floor(rand(0, 8)), a = k / 8 * TAU, t = rand(0, TAU); v.x = Math.cos(a) * POLE_R + Math.cos(t) * 0.04; v.z = Math.sin(a) * POLE_R + Math.sin(t) * 0.04; v.y = rand(-1.8, 3.0) + CY; setC(v, GOLD); } },
+  { w: 14, f: horse }
+]);
+
+// ----- 2) Exploded sparkle sphere -----
+const SC_Y = 3;
+const SPHERE = build(N, [{ w: 1, f: v => { const d = unitVec(), r = rand(4.5, 10); v.x = d[0] * r; v.y = SC_Y + d[1] * r; v.z = d[2] * r; setC(v, GOLD); } }]);
+
+// ----- 3) Cake + Christmas trees -----
+const CANDLE_A = [0.45, 0.9, 1], CANDLE_B = [1, 0.55, 0.85], PLATE = [1, 0.78, 0.35], CAKE_TOP = 0.75, NC = 6, CR = 0.72;
+const cyl = (R, y0, y1, c) => v => { const a = rand(0, TAU); v.x = Math.cos(a) * R; v.z = Math.sin(a) * R; v.y = rand(y0, y1); setC(v, c); };
+const disk = (r0, r1, y, c) => v => { const a = rand(0, TAU), rr = Math.sqrt(rand(r0 * r0, r1 * r1)); v.x = Math.cos(a) * rr; v.z = Math.sin(a) * rr; v.y = y; setC(v, c); };
+const drip = (R, y) => v => { const a = rand(0, TAU), d = (0.5 + 0.5 * Math.sin(a * 14)) * 0.32 * Math.random(); v.x = Math.cos(a) * (R + 0.03); v.z = Math.sin(a) * (R + 0.03); v.y = y - d; setC(v, ICING, 0.04); };
+const pearls = (R, y, n) => v => { const a = Math.floor(rand(0, n)) / n * TAU, b = inBall(0.07); v.x = Math.cos(a) * (R + 0.05) + b[0]; v.z = Math.sin(a) * (R + 0.05) + b[2]; v.y = y + b[1]; setC(v, ICING, 0.05); };
+
+const RING = 4.6, GROUND = -2.6;
+const GREENS = [[0.2, 0.85, 0.4], [0.15, 0.7, 0.35], [0.35, 0.95, 0.5]], ORN = [RED, GOLD, SKY, WHITE, PINK];
+function tree(v) {
+  const k = Math.floor(rand(0, 8)), a = k / 8 * TAU, bx = Math.cos(a) * RING, bz = Math.sin(a) * RING, H = 1.75;
+  const radAt = h => 0.72 * (1 - h) * (0.5 + 0.5 * (1 - ((h * 3) % 1)));
+  const u = Math.random();
+  if (u < 0.82) {
+    const h = Math.pow(Math.random(), 0.8), t = rand(0, TAU), rr = radAt(h) * (u < 0.7 ? Math.pow(Math.random(), 0.3) : 1.03);
+    v.x = bx + Math.cos(t) * rr; v.z = bz + Math.sin(t) * rr; v.y = GROUND + 0.18 + h * H;
+    if (u < 0.6) setC(v, GREENS[Math.floor(rand(0, 3))], 0.15);
+    else if (u < 0.7) setC(v, ORN[Math.floor(rand(0, 5))], 0.05);
+    else { const s = Math.random(), tt = s * TAU * 4, r2 = radAt(s) + 0.03; v.x = bx + Math.cos(tt) * r2; v.z = bz + Math.sin(tt) * r2; v.y = GROUND + 0.18 + s * H; setC(v, Math.random() < 0.5 ? GOLD : WHITE, 0.05); }
+  } else if (u < 0.88) { const t = rand(0, TAU); v.x = bx + Math.cos(t) * 0.09; v.z = bz + Math.sin(t) * 0.09; v.y = GROUND + rand(0, 0.2); setC(v, [0.65, 0.38, 0.15]); }
+  else { // star on top
+    const R = 0.2, r = 0.08, p = []; for (let i = 0; i < 10; i++) { const an = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; p.push([Math.cos(an) * rr, Math.sin(an) * rr]); }
+    const i = Math.floor(rand(0, 10)), s = Math.random(), A = p[i], B = p[(i + 1) % 10], fill = Math.random();
+    const x = (A[0] + (B[0] - A[0]) * s) * fill, y = (A[1] + (B[1] - A[1]) * s) * fill;
+    v.x = bx - Math.sin(a) * x; v.z = bz + Math.cos(a) * x; v.y = GROUND + 0.2 + H + 0.12 + y; setC(v, GOLD, 0.08);
+  }
+}
+const CAKE = build(N, [
+  { w: 3, f: disk(2.35, 2.9, -2.55, PLATE) },
+  { w: 16.6, f: cyl(2.2, -2.5, -1.3, PINK) },   { w: 7.2, f: disk(1.6, 2.2, -1.3, PINK) },
+  { w: 11,   f: cyl(1.6, -1.3, -0.2, CREAM) },  { w: 4.6, f: disk(1.05, 1.6, -0.2, CREAM) },
+  { w: 6.3,  f: cyl(1.05, -0.2, CAKE_TOP, LILAC) }, { w: 3.5, f: disk(0, 1.05, CAKE_TOP, LILAC) },
+  { w: 2.6, f: drip(2.2, -1.3) }, { w: 2.0, f: drip(1.6, -0.2) }, { w: 1.5, f: drip(1.05, CAKE_TOP) },
+  { w: 1.2, f: pearls(2.2, -2.45, 36) }, { w: 0.9, f: pearls(1.6, -1.25, 28) }, { w: 0.7, f: pearls(1.05, -0.15, 20) },
+  { w: 1.0, f: v => { const k = Math.floor(rand(0, NC)), a = k / NC * TAU + 0.3, t = rand(0, TAU);
+    v.x = Math.cos(a) * CR + Math.cos(t) * 0.06; v.z = Math.sin(a) * CR + Math.sin(t) * 0.06; v.y = rand(CAKE_TOP, CAKE_TOP + 0.55); setC(v, k % 2 ? CANDLE_A : CANDLE_B, 0.05); } },
+  { w: 1.3, f: v => { const k = Math.floor(rand(0, NC)), a = k / NC * TAU + 0.3, h = Math.random(), rr = 0.1 * Math.sin(Math.PI * Math.min(1, h * 1.3)) * (1 - h * 0.4) * Math.sqrt(Math.random()), t = rand(0, TAU);
+    v.x = Math.cos(a) * CR + Math.cos(t) * rr; v.z = Math.sin(a) * CR + Math.sin(t) * rr; v.y = CAKE_TOP + 0.6 + h * 0.32; v.r = 1; v.g = 0.85 - h * 0.45; v.b = 0.35 - h * 0.3; v.tag = 1; } },
+  { w: 28, f: tree }
+]);
+
+// ----- 4) Aerial yoga woman: a jointed figure that flows through several aerial yoga poses -----
+const SKIN = [1, 0.76, 0.64], TOP = [0.09, 0.09, 0.12], LEGGING = [0.74, 0.76, 0.8], HAIR = [0.36, 0.21, 0.11], SILK = [0.3, 0.66, 0.62];
+const ANCHOR_A = [-0.35, 4.2, -0.13], ANCHOR_B = [0.47, 4.2, 0.13];   // where the silks hang from
+const JN = ['hip', 'waist', 'chest', 'shL', 'shR', 'elL', 'elR', 'haL', 'haR', 'neck', 'head',
+            'hpL', 'knL', 'anL', 'toL', 'hpR', 'knR', 'anR', 'toR', 'hamA', 'hamC', 'hamB'];
+const JI = Object.fromEntries(JN.map((n, i) => [n, i]));
+const NJ = JN.length;
+// Each pose: joint positions (hip at the origin, L = -z side), face direction, and whether each hand holds a silk.
+const POSE_DEFS = [
+  { name: 'Back bend', face: [0.25, 1, 0], hands: [1, 1], j: {
+    hip: [0.02, 0, 0], waist: [0.42, 0.23, 0], chest: [0.86, 0.41, 0], shL: [0.82, 0.45, -0.2], shR: [0.82, 0.45, 0.2],
+    elL: [0.1, 1.0, -0.2], elR: [0.3, 0.85, 0.2], haL: [-0.2, 1.25, -0.13], haR: [0.33, 1.2, 0.13], neck: [1.18, 0.23, 0], head: [1.33, 0.13, 0],
+    hpL: [-0.05, -0.1, -0.1], knL: [-1.0, -0.9, -0.1], anL: [-1.85, -1.47, -0.1], toL: [-2.25, -1.57, -0.1],
+    hpR: [-0.05, 0.1, 0.1], knR: [-0.52, 0.8, 0.1], anR: [-0.98, -0.17, 0.08], toR: [-1.15, -0.27, 0.08],
+    hamA: [-0.22, 0.53, -0.1], hamC: [-0.08, -0.87, 0], hamB: [0.25, 0.37, 0.1] } },
+  { name: 'Inverted straddle', face: [1, 0, 0], hands: [0, 0], j: {
+    hip: [0, 0, 0], waist: [0, -0.45, 0], chest: [0, -0.9, 0], shL: [0, -0.95, -0.2], shR: [0, -0.95, 0.2],
+    elL: [0.08, -1.35, -0.32], elR: [0.08, -1.35, 0.32], haL: [0.1, -1.72, -0.38], haR: [0.1, -1.72, 0.38], neck: [0, -1.18, 0], head: [0, -1.38, 0],
+    hpL: [0, 0.08, -0.1], knL: [0, 0.75, -0.55], anL: [0, 1.4, -1.0], toL: [0.05, 1.55, -1.1],
+    hpR: [0, 0.08, 0.1], knR: [0, 0.75, 0.55], anR: [0, 1.4, 1.0], toR: [0.05, 1.55, 1.1],
+    hamA: [0, 0.3, -0.28], hamC: [0.32, -0.15, 0], hamB: [0, 0.3, 0.28] } },
+  { name: 'Inverted butterfly', face: [1, 0, 0], hands: [0, 0], j: {
+    hip: [0, 0, 0], waist: [0, -0.45, 0], chest: [0, -0.9, 0], shL: [0, -0.95, -0.2], shR: [0, -0.95, 0.2],
+    elL: [0, -1.2, -0.5], elR: [0, -1.2, 0.5], haL: [0, -1.38, -0.85], haR: [0, -1.38, 0.85], neck: [0, -1.18, 0], head: [0, -1.38, 0],
+    hpL: [0, 0.08, -0.1], knL: [0.05, 0.55, -0.6], anL: [0.05, 1.05, -0.1], toL: [0.08, 1.2, -0.04],
+    hpR: [0, 0.08, 0.1], knR: [0.05, 0.55, 0.6], anR: [0.05, 1.05, 0.1], toR: [0.08, 1.2, 0.04],
+    hamA: [0, 0.3, -0.28], hamC: [0.32, -0.15, 0], hamB: [0, 0.3, 0.28] } },
+  { name: 'Flying', face: [0.3, -1, 0], hands: [0, 0], j: {
+    hip: [0, 0, 0], waist: [0.45, 0.05, 0], chest: [0.9, 0.1, 0], shL: [0.88, 0.13, -0.2], shR: [0.88, 0.13, 0.2],
+    elL: [1.25, 0.3, -0.5], elR: [1.25, 0.3, 0.5], haL: [1.6, 0.48, -0.72], haR: [1.6, 0.48, 0.72], neck: [1.2, 0.17, 0], head: [1.38, 0.24, 0],
+    hpL: [-0.02, 0, -0.1], knL: [-0.55, 0.02, -0.12], anL: [-1.05, 0.08, -0.14], toL: [-1.25, 0.1, -0.14],
+    hpR: [-0.02, 0, 0.1], knR: [-0.55, 0.02, 0.12], anR: [-0.75, 0.5, 0.12], toR: [-0.72, 0.72, 0.12],
+    hamA: [0.1, 0.25, -0.3], hamC: [0.15, -0.25, 0], hamB: [0.1, 0.25, 0.3] } },
+  { name: 'Seated pike', face: [1, 0, 0], hands: [1, 1], j: {
+    hip: [0, 0, 0], waist: [0, 0.45, 0], chest: [-0.02, 0.9, 0], shL: [-0.02, 0.93, -0.2], shR: [-0.02, 0.93, 0.2],
+    elL: [-0.05, 1.3, -0.3], elR: [-0.05, 1.3, 0.3], haL: [-0.08, 1.65, -0.18], haR: [-0.08, 1.65, 0.18], neck: [-0.02, 1.15, 0], head: [-0.02, 1.38, 0],
+    hpL: [0.02, -0.02, -0.1], knL: [0.52, 0.1, -0.11], anL: [1.0, 0.25, -0.11], toL: [1.15, 0.36, -0.1],
+    hpR: [0.02, -0.02, 0.1], knR: [0.52, 0.1, 0.11], anR: [1.0, 0.25, 0.11], toR: [1.15, 0.36, 0.1],
+    hamA: [-0.12, 0.45, -0.3], hamC: [0.05, -0.25, 0], hamB: [-0.12, 0.45, 0.3] } }
+];
+// Riding pose for the carousel: sitting astride, hands on the pole in front
+const RIDE_DEF = { face: [1, 0, 0], hands: [0, 0], j: {
+  hip: [0, 0, 0], waist: [0.05, 0.45, 0], chest: [0.1, 0.9, 0], shL: [0.1, 0.93, -0.2], shR: [0.1, 0.93, 0.2],
+  elL: [0.42, 0.72, -0.14], elR: [0.42, 0.85, 0.14], haL: [0.64, 0.8, -0.03], haR: [0.64, 0.98, 0.03], neck: [0.12, 1.15, 0], head: [0.15, 1.38, 0],
+  hpL: [0, -0.02, -0.12], knL: [0.35, -0.22, -0.48], anL: [0.28, -0.72, -0.42], toL: [0.45, -0.78, -0.42],
+  hpR: [0, -0.02, 0.12], knR: [0.35, -0.22, 0.48], anR: [0.28, -0.72, 0.42], toR: [0.45, -0.78, 0.42],
+  hamA: [0, 0, 0], hamC: [0, 0, 0], hamB: [0, 0, 0] } };
+let riding = false;
+const toPose = p => { const a = new Float32Array(NJ * 3); JN.forEach((n, i) => a.set(p.j[n], i * 3)); return { j: a, face: p.face, hands: p.hands }; };
+const POSES = POSE_DEFS.map(toPose), RIDE = toPose(RIDE_DEF);
+
+// Particle → body-part binding (built once)
+const K_CAP = 0, K_HEAD = 1, K_BALL = 2, K_PONY = 3, K_SILK_A = 4, K_SILK_B = 5, K_HAM = 6;
+const fKind = new Uint8Array(M), fA = new Uint8Array(M), fB = new Uint8Array(M), fWide = new Uint8Array(M);
+const fT = new Float32Array(M), fC = new Float32Array(M), fS = new Float32Array(M), fQ = new Float32Array(M), fR = new Float32Array(M);
+const figColors = new Float32Array(M * 3);
+const BONES = [
+  // [jointA, jointB, radiusA, radiusB, colour(t), weight, wide torso?]
+  ['hpL', 'knL', 0.13, 0.095, () => LEGGING, 2.4], ['knL', 'anL', 0.09, 0.05, () => LEGGING, 1.9], ['anL', 'toL', 0.045, 0.03, () => SKIN, 0.3],
+  ['hpR', 'knR', 0.13, 0.095, () => LEGGING, 2.4], ['knR', 'anR', 0.09, 0.05, () => LEGGING, 1.9], ['anR', 'toR', 0.045, 0.03, () => SKIN, 0.3],
+  ['hip', 'waist', 0.19, 0.15, t => (t < 0.35 ? LEGGING : SKIN), 2.2, 1], ['waist', 'chest', 0.15, 0.18, t => (t < 0.28 ? SKIN : TOP), 2.4, 1],
+  ['shL', 'shR', 0.07, 0.07, () => SKIN, 0.5],
+  ['shL', 'elL', 0.06, 0.05, () => SKIN, 0.8], ['elL', 'haL', 0.05, 0.04, () => SKIN, 0.6],
+  ['shR', 'elR', 0.06, 0.05, () => SKIN, 0.8], ['elR', 'haR', 0.05, 0.04, () => SKIN, 0.6],
+  ['chest', 'neck', 0.06, 0.06, () => SKIN, 0.4]
+];
+{
+  const parts = BONES.map(b => ({ w: b[5], f: i => {
+    const t = Math.random(); fKind[i] = K_CAP; fA[i] = JI[b[0]]; fB[i] = JI[b[1]]; fT[i] = t; fWide[i] = b[6] || 0;
+    const th = rand(0, TAU); fC[i] = Math.cos(th); fS[i] = Math.sin(th); fR[i] = b[2] + (b[3] - b[2]) * t; return b[4](t);
+  } }));
+  parts.push({ w: 0.3, f: i => { const n = unitVec(); fKind[i] = K_BALL; fA[i] = Math.random() < 0.5 ? JI.haL : JI.haR; fC[i] = n[0]; fS[i] = n[1]; fQ[i] = n[2]; fR[i] = 0.05; return SKIN; } });
+  parts.push({ w: 1.1, f: i => { const n = unitVec(); fKind[i] = K_HEAD; fC[i] = n[0]; fS[i] = n[1]; fQ[i] = n[2]; fR[i] = 0.155; return n[1] > 0.15 ? SKIN : HAIR; } });   // n[1] = towards the face
+  parts.push({ w: 1.1, f: i => { fKind[i] = K_PONY; fT[i] = Math.pow(Math.random(), 0.8); const th = rand(0, TAU); fC[i] = Math.cos(th); fS[i] = Math.sin(th); return HAIR; } });
+  for (const [k, w] of [[K_SILK_A, 3.0], [K_SILK_B, 3.0], [K_HAM, 1.4]])
+    parts.push({ w, f: i => { fKind[i] = k; fT[i] = Math.random(); fC[i] = rand(-1, 1); fS[i] = Math.random() < 0.5 ? 1 : -1; return SILK; } });
+  const total = parts.reduce((s, p) => s + p.w, 0);
+  for (let i = 0; i < M; i++) {
+    let r = Math.random() * total, part = parts[parts.length - 1];
+    for (const q of parts) { if ((r -= q.w) <= 0) { part = q; break; } }
+    const c = part.f(i), k = 0.96 + Math.random() * 0.08;
+    figColors[i * 3] = c[0] * k; figColors[i * 3 + 1] = c[1] * k; figColors[i * 3 + 2] = c[2] * k;
+  }
+}
+const FIG_SCATTER = build(M, [{ w: 1, f: v => { const d = unitVec(), r = rand(2.5, 7); v.x = d[0] * r; v.y = d[1] * r; v.z = d[2] * r; } }]);
+
+// Live pose state
+const J = new Float32Array(NJ * 3), face = [1, 0, 0], hands = [1, 1];
+const POSE_TIME = 3.4, BLEND = 1.6;
+function updatePose(tp) {
+  if (riding) { J.set(RIDE.j); face[0] = 1; face[1] = 0; face[2] = 0; J[JI.head * 3 + 1] += Math.sin(now * 2.2) * 0.02; return; }
+  const n = POSES.length, idx = Math.floor(tp / POSE_TIME), cur = POSES[idx % n], prev = POSES[Math.max(0, idx - 1) % n];
+  const raw = idx === 0 ? 1 : Math.min(1, (tp - idx * POSE_TIME) / BLEND), e = easeInOut(raw);
+  for (let i = 0; i < NJ * 3; i++) J[i] = prev.j[i] + (cur.j[i] - prev.j[i]) * e;
+  for (let i = 0; i < 3; i++) face[i] = prev.face[i] + (cur.face[i] - prev.face[i]) * e;
+  hands[0] = prev.hands[0] + (cur.hands[0] - prev.hands[0]) * e; hands[1] = prev.hands[1] + (cur.hands[1] - prev.hands[1]) * e;
+  const br = Math.sin(now * 1.6) * 0.015;                                 // breathing
+  J[JI.chest * 3 + 1] += br; J[JI.head * 3 + 1] += br;
+}
+const jp = n => [J[JI[n] * 3], J[JI[n] * 3 + 1], J[JI[n] * 3 + 2]];
+const jpi = i => [J[i * 3], J[i * 3 + 1], J[i * 3 + 2]];
+function polyline(pts) { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(...sub(pts[i], pts[i - 1]))); return { pts, L }; }
+function alongPoly(pl, s) {
+  const target = s * pl.L[pl.L.length - 1]; let i = 1; while (i < pl.L.length - 1 && pl.L[i] < target) i++;
+  const a = pl.pts[i - 1], b = pl.pts[i], u = (target - pl.L[i - 1]) / Math.max(1e-6, pl.L[i] - pl.L[i - 1]);
+  return [[a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], norm(sub(b, a))];
+}
+function bezPt(p0, p1, p2, t) { const a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; return [a * p0[0] + b * p1[0] + c * p2[0], a * p0[1] + b * p1[1] + c * p2[1], a * p0[2] + b * p1[2] + c * p2[2]]; }
+function bezTan(p0, p1, p2, t) { return norm([2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]), 2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]), 2 * (1 - t) * (p1[2] - p0[2]) + 2 * t * (p2[2] - p1[2])]); }
+function perpBasis(d, hint) { const u = norm(cross(d, hint || (Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]))); return [u, cross(d, u)]; }
+
+const figBase = new Float32Array(M * 3);
+let figSpinVel = 0;
+function poseParticles(out, nrm) {
+  // per-frame frames for torso width, head, ponytail and silks
+  const side = norm(sub(jp('shR'), jp('shL')));
+  const head = jp('head'), up = norm(sub(head, jp('neck')));
+  let f = sub(face, up.map(x => x * (face[0] * up[0] + face[1] * up[1] + face[2] * up[2]))); f = norm(f);
+  const hs = cross(up, f);
+  const root = [head[0] + up[0] * 0.04 - f[0] * 0.13, head[1] + up[1] * 0.04 - f[1] * 0.13, head[2] + up[2] * 0.04 - f[2] * 0.13];
+  const fling = Math.min(0.5, figSpinVel * 0.08), rl = Math.hypot(root[0] - 0.4, root[2]) || 1;  // hair swings out when she spins
+  const sw = [Math.sin(now * 1.3) * 0.06 + (root[0] - 0.4) / rl * fling, 0, Math.cos(now * 1.1) * 0.06 + root[2] / rl * fling];
+  const pm = [root[0] + sw[0] * 0.5, root[1] - 0.42, root[2] + sw[2] * 0.5], pe = [root[0] + sw[0], root[1] - 0.85 + fling * 0.3, root[2] + sw[2]];
+  const hamA = jp('hamA'), hamB = jp('hamB'), hamC = jp('hamC');
+  const via = (anc, end, hand, h) => { const m = [(anc[0] + end[0]) / 2, (anc[1] + end[1]) / 2, (anc[2] + end[2]) / 2]; return [m[0] + (hand[0] - m[0]) * h, m[1] + (hand[1] - m[1]) * h, m[2] + (hand[2] - m[2]) * h]; };
+  const sA = polyline([ANCHOR_A, via(ANCHOR_A, hamA, jp('haL'), hands[0]), hamA]);
+  const sB = polyline([ANCHOR_B, via(ANCHOR_B, hamB, jp('haR'), hands[1]), hamB]);
+  for (let i = 0; i < M; i++) {
+    let p, n; const k = fKind[i];
+    if (k === K_CAP) {
+      const a = jpi(fA[i]), b = jpi(fB[i]), t = fT[i], d = norm(sub(b, a));
+      let u, w;
+      if (fWide[i]) { const sd = side[0] * d[0] + side[1] * d[1] + side[2] * d[2]; u = norm([side[0] - d[0] * sd, side[1] - d[1] * sd, side[2] - d[2] * sd]); w = cross(d, u); }
+      else [u, w] = perpBasis(d);
+      const r = fR[i], ws = fWide[i] ? 1.3 : 1, c = fC[i], s = fS[i];
+      n = [u[0] * c + w[0] * s, u[1] * c + w[1] * s, u[2] * c + w[2] * s];
+      p = [a[0] + (b[0] - a[0]) * t + (u[0] * c * ws + w[0] * s) * r, a[1] + (b[1] - a[1]) * t + (u[1] * c * ws + w[1] * s) * r, a[2] + (b[2] - a[2]) * t + (u[2] * c * ws + w[2] * s) * r];
+    } else if (k === K_HEAD) {
+      const x = fC[i], y = fS[i], z = fQ[i];          // y → face, x → up, z → side
+      n = [up[0] * x + f[0] * y + hs[0] * z, up[1] * x + f[1] * y + hs[1] * z, up[2] * x + f[2] * y + hs[2] * z];
+      p = [head[0] + n[0] * fR[i], head[1] + n[1] * fR[i], head[2] + n[2] * fR[i]];
+    } else if (k === K_BALL) {
+      const c = jpi(fA[i]); n = [fC[i], fS[i], fQ[i]]; p = [c[0] + n[0] * 0.05, c[1] + n[1] * 0.05, c[2] + n[2] * 0.05];
+    } else if (k === K_PONY) {
+      const t = fT[i], c0 = bezPt(root, pm, pe, t), d = bezTan(root, pm, pe, t), [u, w] = perpBasis(d), r = 0.075 - 0.05 * t;
+      n = [u[0] * fC[i] + w[0] * fS[i], u[1] * fC[i] + w[1] * fS[i], u[2] * fC[i] + w[2] * fS[i]];
+      p = [c0[0] + n[0] * r, c0[1] + n[1] * r, c0[2] + n[2] * r];
+    } else {
+      if (riding) { p = [0, 0.05, 0]; n = [0, 1, 0]; const j = i * 3; out[j] = p[0]; out[j + 1] = p[1]; out[j + 2] = p[2]; nrm[j] = 0; nrm[j + 1] = 1; nrm[j + 2] = 0; continue; }
+      let c0, d, width;
+      if (k === K_HAM) { c0 = bezPt(hamA, hamC, hamB, fT[i]); d = bezTan(hamA, hamC, hamB, fT[i]); width = 0.17; }
+      else { [c0, d] = alongPoly(k === K_SILK_A ? sA : sB, fT[i]); width = 0.09; }
+      const wd = norm(cross(d, Math.abs(d[1]) > 0.7 ? [1, 0, 0] : [0, 1, 0])), nn = cross(d, wd);
+      p = [c0[0] + wd[0] * fC[i] * width, c0[1] + wd[1] * fC[i] * width, c0[2] + wd[2] * fC[i] * width];
+      n = [nn[0] * fS[i], nn[1] * fS[i], nn[2] * fS[i]];
+    }
+    const j = i * 3; out[j] = p[0]; out[j + 1] = p[1]; out[j + 2] = p[2]; nrm[j] = n[0]; nrm[j + 1] = n[1]; nrm[j + 2] = n[2];
+  }
+}
+
+// ---------- Objects ----------
+const main = makePoints(N, 1.2, 2.6);
+scene.add(main);
+const mainPos = main.geometry.attributes.position.array, mainCol = main.geometry.attributes.aColor.array;
+mainPos.set(SPHERE.pos); mainCol.set(CAROUSEL.col);
+
+const HIP_Y = 4.6;
+const figGroup = new THREE.Group();
+const fig = makePoints(M, 2.3, 3.0, true);
+fig.scale.setScalar(1.2);
+fig.position.x = -0.15 * 1.2;                            // keep her near the spin axis
+fig.geometry.setAttribute('aNormal', new THREE.BufferAttribute(new Float32Array(M * 3), 3));
+figGroup.add(fig); photoScene.add(figGroup);          // sharp layer: true colours, no glow wash-out
+const figPos = fig.geometry.attributes.position.array, figNrm = fig.geometry.attributes.aNormal.array;
+fig.geometry.attributes.aColor.array.set(figColors);
+figPos.set(FIG_SCATTER.pos);
+figGroup.visible = false;
+// assembling in from sparkles / dissolving back out
+const asm = { t0: -99, dur: 3.0, dir: 0 };          // dir 1 = forming, 0 = dissolving
+let poseT0 = 0;
+function stepFigure() {
+  updatePose(now - poseT0);
+  poseParticles(figBase, figNrm);
+  const t = (now - asm.t0) / asm.dur, S = FIG_SCATTER.pos;
+  for (let i = 0; i < M; i++) {
+    let l = (t - delayFig[i] * 0.35) / 0.65; l = l < 0 ? 0 : l > 1 ? 1 : l;
+    const e = asm.dir ? easeOut(l) : 1 - easeOut(l), j = i * 3;
+    figPos[j] = S[j] + (figBase[j] - S[j]) * e; figPos[j + 1] = S[j + 1] + (figBase[j + 1] - S[j + 1]) * e; figPos[j + 2] = S[j + 2] + (figBase[j + 2] - S[j + 2]) * e;
+  }
+  fig.geometry.attributes.position.needsUpdate = true; fig.geometry.attributes.aNormal.needsUpdate = true;
+}
+
+// background star field
+const BG = 1500, bg = makePoints(BG, 3, 7);
+{
+  const p = bg.geometry.attributes.position.array, c = bg.geometry.attributes.aColor.array;
+  for (let i = 0; i < BG; i++) {
+    const d = unitVec(), r = rand(50, 90);
+    p[i * 3] = d[0] * r; p[i * 3 + 1] = d[1] * r; p[i * 3 + 2] = d[2] * r;
+    const pick = Math.random(), col = pick < 0.6 ? [0.75, 0.8, 1] : pick < 0.8 ? [1, 0.7, 0.9] : [1, 0.9, 0.6];
+    c[i * 3] = col[0] * 0.8; c[i * 3 + 1] = col[1] * 0.8; c[i * 3 + 2] = col[2] * 0.8;
+  }
+}
+scene.add(bg);
+
+// clear any photos saved on this device by the earlier version
+try { localStorage.removeItem('tsyPhotos'); } catch (e) {}
+
+// ---------- Morph engine ----------
+const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const delayMain = new Float32Array(N).map(() => Math.random());
+const delayFig = new Float32Array(M).map(() => Math.random());
+function makeMorph(n, posArr, colArr) {
+  return { posArr, colArr, from: new Float32Array(n * 3), to: null, fromC: new Float32Array(n * 3), toC: new Float32Array(n * 3), t0: 0, dur: 1, ease: easeInOut, swirl: 0, tag: null };
+}
+const mm = makeMorph(N, mainPos, mainCol);
+function morphTo(m, shape, dur, ease, swirl, keepColor) {
+  m.from.set(m.posArr); m.fromC.set(m.colArr);
+  m.to = shape.pos; m.tag = shape.tag;
+  m.toC.set(keepColor ? m.colArr : shape.col);
+  m.t0 = now; m.dur = dur; m.ease = ease; m.swirl = swirl;
+}
+function stepMorph(m, delay, n) {
+  if (!m.to) return false;
+  const t = (now - m.t0) / m.dur;
+  const live = m.to === CAKE.pos || m.to === CAROUSEL.pos;
+  if (t > 1.05 && !live) return false;
+  const isCake = m.to === CAKE.pos, isCar = m.to === CAROUSEL.pos;
+  const P_ = m.posArr, C = m.colArr, F = m.from, T = m.to, FC = m.fromC, TC = m.toC, tag = m.tag;
+  for (let i = 0; i < n; i++) {
+    let l = (t - delay[i] * 0.35) / 0.65; l = l < 0 ? 0 : l > 1 ? 1 : l;
+    const e = m.ease(l), j = i * 3;
+    let x = F[j] + (T[j] - F[j]) * e, y = F[j + 1] + (T[j + 1] - F[j + 1]) * e, z = F[j + 2] + (T[j + 2] - F[j + 2]) * e;
+    if (m.swirl && e < 1) { const a = (1 - e) * m.swirl, c = Math.cos(a), s = Math.sin(a), nx = x * c - z * s; z = x * s + z * c; x = nx; }
+    if (isCake && tag[i] === 1) { x += Math.sin(now * 23 + i) * 0.015 * e; y += Math.sin(now * 17 + i * 1.7) * 0.03 * e; }
+    else if (isCar && tag[i] >= 2) y += Math.sin(now * 2.2 + (tag[i] - 2) * Math.PI / 2) * 0.22 * e;   // horses ride up and down
+    P_[j] = x; P_[j + 1] = y; P_[j + 2] = z;
+    C[j] = FC[j] + (TC[j] - FC[j]) * e; C[j + 1] = FC[j + 1] + (TC[j + 1] - FC[j + 1]) * e; C[j + 2] = FC[j + 2] + (TC[j + 2] - FC[j + 2]) * e;
+  }
+  return true;
+}
+
+// ---------- Story timeline ----------
+//  carousel → burst → cake + Christmas trees → yoga woman spins in → party → scatter → carousel ...
+const PH = {
+  carousel: { dur: 5.0, next: 'explode', hold: true },
+  explode:  { dur: 1.4, next: 'cake' },
+  cake:     { dur: 2.6, next: 'spin' },
+  spin:     { dur: 3.8, next: 'party' },
+  party:    { dur: 17.5, next: 'scatter', hold: true },
+  scatter:  { dur: 1.5, next: 'carousel' }
+};
+let now = 0, phase = '', phaseT0 = 0, auto = true, figOpacity = 0, figRot = 0;
+const title = document.getElementById('title');
+
+function enter(p) {
+  phase = p; phaseT0 = now;
+  const figOut = () => { if (asm.dir === 1 && figOpacity > 0.01) { asm.t0 = now; asm.dur = 1.4; asm.dir = 0; } };
+  switch (p) {
+    case 'carousel': morphTo(mm, CAROUSEL, 2.6, easeInOut, 1.6); title.classList.remove('show');
+                     riding = true; fig.scale.setScalar(0.42); fig.position.x = 0; asm.t0 = now + 1.8; asm.dur = 2.2; asm.dir = 1; figGroup.visible = true; sparkleSfx(5, 79); break;
+    case 'explode':  morphTo(mm, SPHERE, 1.4, easeOut, -0.9, true); title.classList.remove('show'); figOut(); whooshSfx(1.3, true); sparkleSfx(10); break;
+    case 'cake':     morphTo(mm, CAKE, 2.6, easeInOut, 1.8); whooshSfx(1.8, false); setTimeout(chimeSfx, 1900); break;
+    case 'spin':     riding = false; fig.scale.setScalar(1.2); fig.position.x = -0.18; asm.t0 = now; asm.dur = 3.0; asm.dir = 1; poseT0 = now; figGroup.visible = true; whooshSfx(2.5, false); sparkleSfx(12, 88); break;
+    case 'party':    title.classList.add('show'); sparkleSfx(14, 84); break;
+    case 'scatter':  morphTo(mm, SPHERE, 1.4, easeOut, -0.9, true); figOut(); title.classList.remove('show'); whooshSfx(1.2, true); break;
+  }
+}
+
+function updatePhase(dt) {
+  const def = PH[phase], el = now - phaseT0;
+  if (el > def.dur && !(def.hold && !auto)) enter(def.next);
+
+  // carousel turns faster while it is a carousel
+  main.rotation.y += dt * (phase === 'carousel' ? 0.45 : 0.1);
+
+  const p = Math.min(1, el / 3.6);
+  if (phase === 'carousel' && riding) {           // ride horse no. 1, turning and bobbing with the carousel
+    const th = main.rotation.y, bob = Math.sin(now * 2.2) * 0.22 * Math.min(1, el / 2.6);
+    const lx = POLE_R, ly = 0.55 + CY + 0.27 + bob, lz = -0.3;
+    figGroup.position.set(lx * Math.cos(th) + lz * Math.sin(th), ly, -lx * Math.sin(th) + lz * Math.cos(th));
+    figGroup.rotation.y = Math.atan2(-Math.cos(th), Math.sin(th));
+    figOpacity = Math.min(1, Math.max(0, (el - 1.8) * 1.5)); figSpinVel = 0;
+  } else if (phase === 'spin') {
+    const e = easeOut(p);
+    figGroup.position.y = HIP_Y + 7 * (1 - e);
+    figGroup.rotation.y = figRot + 8 * Math.PI * e;
+    figSpinVel = 8 * Math.PI * 3 * Math.pow(1 - p, 2) / 3.6;
+    figOpacity = Math.min(1, p * 3);
+    if (p >= 1) figRot = figGroup.rotation.y;
+  } else if (phase === 'party') {
+    figSpinVel = 0.55 + 0.45 * Math.sin(el * 0.4);                    // she keeps turning in the silks
+    figGroup.rotation.y += dt * figSpinVel;
+    figGroup.position.y = HIP_Y + 0.08 * Math.sin(el * 1.3);
+    figOpacity = 1;
+  } else {
+    figOpacity = Math.max(0, figOpacity - dt * 0.9);
+    figGroup.rotation.y += dt * 1.5 * figOpacity;
+    if (figOpacity <= 0) figGroup.visible = false;
+  }
+  fig.material.uniforms.uOpacity.value = figOpacity;
+
+}
+
+// ---------- Rendering ----------
+function renderFrame() {
+  composer.render();
+  if (figGroup.visible) {
+    renderer.autoClear = false; renderer.clearDepth();
+    renderer.render(photoScene, camera);
+    renderer.autoClear = true;
+  }
+}
+
+// ---------- Save as picture ----------
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1800); }
+function dataURLtoBlob(u) { const [h, b] = u.split(','), bin = atob(b), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: h.match(/:(.*?);/)[1] }); }
+function savePicture() {
+  renderFrame();                                         // draw a fresh frame and copy it straight away
+  const src = renderer.domElement, W = src.width, H = src.height;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.drawImage(src, 0, 0);
+  let fs = Math.round(Math.min(W * 0.11, H * 0.075));
+  g.textAlign = 'center';
+  g.font = `${fs}px Pacifico, cursive`;
+  const tw = g.measureText(titleText).width; if (tw > W * 0.9) { fs = Math.floor(fs * W * 0.9 / tw); g.font = `${fs}px Pacifico, cursive`; }
+  const gr = g.createLinearGradient(W * 0.15, 0, W * 0.85, 0);
+  if (light) { gr.addColorStop(0, '#d6358a'); gr.addColorStop(0.5, '#8a4fe0'); gr.addColorStop(1, '#e09a1a'); }
+  else { gr.addColorStop(0, '#ffd86b'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, '#ff8fd0'); }
+  g.fillStyle = gr; g.shadowColor = light ? 'rgba(180,90,200,.3)' : 'rgba(255,120,200,.85)'; g.shadowBlur = fs * 0.3;
+  const ty = H * 0.05 + fs; g.fillText(titleText, W / 2, ty);
+  g.shadowBlur = fs * 0.15; g.fillStyle = light ? '#9a3c78' : '#ffd9f2';
+  const ds = Math.round(fs * 0.27); g.font = `600 ${ds}px Poppins, sans-serif`;
+  if ('letterSpacing' in g) g.letterSpacing = `${Math.round(ds * 0.3)}px`;
+  g.fillText(dateText.toUpperCase(), W / 2, ty + fs * 0.55);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  const ws = Math.round(fs * 0.3); g.font = `italic 400 ${ws}px Poppins, sans-serif`;
+  const words = wishText.split(' '), lines = []; let line = '';
+  for (const w of words) { const tst = line ? line + ' ' + w : w; if (g.measureText(tst).width > W * 0.86 && line) { lines.push(line); line = w; } else line = tst; }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => g.fillText(l, W / 2, ty + fs * 0.55 + ws * 1.7 + i * ws * 1.45));
+  const url = c.toDataURL('image/png');
+  const fl = document.getElementById('flash'); fl.style.transition = 'none'; fl.style.opacity = 0.8;
+  requestAnimationFrame(() => { fl.style.transition = 'opacity .6s'; fl.style.opacity = 0; });
+  const file = new File([dataURLtoBlob(url)], 'birthday.png', { type: 'image/png' });
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: titleText }).catch(e => { if (e.name !== 'AbortError') download(url); });
+  } else download(url);
+}
+function download(url) { const a = document.createElement('a'); a.href = url; a.download = 'birthday.png'; document.body.appendChild(a); a.click(); a.remove(); toast('Picture saved 📸'); }
+
+// ---------- Sound: music-box "Happy Birthday" (public-domain melody) + sparkle effects ----------
+let actx = null, soundOn = false, master, music, sfx, wet, schedTimer = null, loopStart = 0, evIdx = 0;
+const BEAT = 0.95, LOOP_BEATS = 33;          // slow, yoga-class pace
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const MELODY = [[62,.75],[62,.25],[64,1],[62,1],[67,1],[66,2],[62,.75],[62,.25],[64,1],[62,1],[69,1],[67,2],
+                [62,.75],[62,.25],[74,1],[71,1],[67,1],[66,1],[64,2],[72,.75],[72,.25],[71,1],[67,1],[69,1],[67,3]];
+const PADS = { G: [55, 59, 62, 66], D: [50, 57, 62, 66], C: [48, 55, 60, 64], Em: [52, 59, 64, 67] };
+const EVENTS = (() => {
+  const ev = [[0, 'bowl', 43]];                                                     // singing bowl at the start of each loop
+  let b = 0; for (const [m, d] of MELODY) { ev.push([b + 0.6, 'mel', m, d]); b += d; }
+  [[1,'G'],[4,'D'],[7,'D'],[10,'G'],[13,'G'],[16,'C'],[19,'G'],[22,'D'],[25,'G'],[28,'Em'],[31,'G']].forEach(([at, c]) => ev.push([at + 0.6, 'pad', c]));
+  [5.5, 11.5, 17.5, 23.5, 29.5].forEach(at => ev.push([at, 'chime']));             // soft wind-chime sprinkles
+  return ev.sort((x, y) => x[0] - y[0]);
+})();
+function softNote(freq, t, vel, dur) {               // warm, slow-attack tone for the melody
+  const g = actx.createGain(), f = actx.createBiquadFilter();
+  f.type = 'lowpass'; f.frequency.value = 1800;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.09); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 2.2);
+  f.connect(g); g.connect(music);
+  [[1, 1, 'sine'], [2, 0.12, 'sine'], [1.003, 0.5, 'triangle']].forEach(([h, a, type]) => {
+    const o = actx.createOscillator(), og = actx.createGain(); o.type = type; o.frequency.value = freq * h; og.gain.value = a;
+    o.connect(og); og.connect(f); o.start(t); o.stop(t + dur + 2.4);
+  });
+}
+function pad(notes, t, dur) {                        // airy sustained chord
+  const g = actx.createGain(), f = actx.createBiquadFilter();
+  f.type = 'lowpass'; f.frequency.value = 900;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur + 1.5);
+  f.connect(g); g.connect(music);
+  notes.forEach(m => [-4, 4].forEach(det => {
+    const o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = mtof(m); o.detune.value = det;
+    o.connect(f); o.start(t); o.stop(t + dur + 1.6);
+  }));
+}
+function bowl(m, t) {                                // singing bowl: inharmonic partials, long ring
+  const g = actx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 9);
+  g.connect(music);
+  [[1, 1], [2.71, 0.45], [5.12, 0.2], [8.3, 0.08]].forEach(([h, a]) => {
+    const o = actx.createOscillator(), og = actx.createGain(); o.type = 'sine'; o.frequency.value = mtof(m) * h;
+    og.gain.value = a; const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 3 + h * 0.4; lg.gain.value = a * 0.25;
+    lfo.connect(lg); lg.connect(og.gain); o.connect(og); og.connect(g); o.start(t); lfo.start(t); o.stop(t + 9); lfo.stop(t + 9);
+  });
+}
+function windChime(t) { const pent = [79, 81, 83, 86, 88, 91]; for (let i = 0; i < 4; i++) bell(mtof(pent[Math.floor(Math.random() * pent.length)]), t + i * 0.22 + Math.random() * 0.1, 0.025, music, 2.2); }
+let drone = null;
+function startDrone() {                              // quiet G + D drone under everything
+  if (drone) return;
+  const g = actx.createGain(), f = actx.createBiquadFilter(), lfo = actx.createOscillator(), lg = actx.createGain();
+  g.gain.value = 0.035; f.type = 'lowpass'; f.frequency.value = 500; lfo.frequency.value = 0.08; lg.gain.value = 0.015;
+  lfo.connect(lg); lg.connect(g.gain); f.connect(g); g.connect(music);
+  [43, 50, 55].forEach((m, i) => { const o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = mtof(m); o.detune.value = i * 3; o.connect(f); o.start(); });
+  lfo.start(); drone = g;
+}
+function bell(freq, t, vel, dest = music, decay = 1.6) {
+  const g = actx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  g.connect(dest);
+  [[1, 1], [2, 0.28], [3.01, 0.1], [4.2, 0.05]].forEach(([h, a]) => {
+    const o = actx.createOscillator(), og = actx.createGain(); o.type = 'sine'; o.frequency.value = freq * h; og.gain.value = a;
+    o.connect(og); og.connect(g); o.start(t); o.stop(t + decay + 0.05);
+  });
+}
+function initAudio() {
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  master = actx.createGain(); master.gain.value = 0.8; master.connect(actx.destination);
+  const verb = actx.createConvolver(), len = actx.sampleRate * 4.2, ir = actx.createBuffer(2, len, actx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
+  verb.buffer = ir; wet = actx.createGain(); wet.gain.value = 0.55; verb.connect(wet); wet.connect(master);
+  music = actx.createGain(); music.gain.value = 0.55; music.connect(master); music.connect(verb);
+  sfx = actx.createGain(); sfx.gain.value = 0.32; sfx.connect(master); sfx.connect(verb);
+}
+function schedule() {
+  const ahead = actx.currentTime + 0.25;
+  while (true) {
+    const ev = EVENTS[evIdx], t = loopStart + ev[0] * BEAT;
+    if (t > ahead) break;
+    if (t > actx.currentTime - 0.05) {
+      const tt = Math.max(t, actx.currentTime);
+      if (ev[1] === 'mel') softNote(mtof(ev[2]), tt, 0.16, ev[3] * BEAT);
+      else if (ev[1] === 'pad') pad(PADS[ev[2]], tt, 3 * BEAT);
+      else if (ev[1] === 'bowl') bowl(ev[2], tt);
+      else windChime(tt);
+    }
+    if (++evIdx >= EVENTS.length) { evIdx = 0; loopStart += LOOP_BEATS * BEAT; }
+  }
+}
+function sparkleSfx(n = 8, base = 84) {
+  if (!soundOn) return;
+  const pent = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], t0 = actx.currentTime;
+  for (let i = 0; i < n; i++) bell(mtof(base + pent[Math.floor(Math.random() * pent.length)]), t0 + i * 0.07 + Math.random() * 0.03, 0.06, sfx, 0.9);
+}
+function whooshSfx(dur = 1.2, up = true) {
+  if (!soundOn) return;
+  const t = actx.currentTime, buf = actx.createBuffer(1, actx.sampleRate * dur, actx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(up ? 300 : 3500, t); f.frequency.exponentialRampToValueAtTime(up ? 4000 : 250, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(sfx); src.start(t);
+}
+function chimeSfx() { if (!soundOn) return; const t = actx.currentTime; [67, 71, 74, 79, 83, 86].forEach((m, i) => bell(mtof(m + 12), t + i * 0.09, 0.08, sfx, 1.8)); }
+function setSound(on) {
+  if (on && !actx) initAudio();
+  soundOn = on;
+  bSound.textContent = on ? '🔊' : '🔇';
+  bSound.classList.toggle('on', on);
+  if (on) {
+    actx.resume();
+    loopStart = actx.currentTime + 0.15; evIdx = 0;
+    startDrone();
+    clearInterval(schedTimer); schedTimer = setInterval(schedule, 60);
+    sparkleSfx(6);
+  } else if (actx) { clearInterval(schedTimer); actx.suspend(); }
+}
+const bSound = document.getElementById('bSound');
+bSound.onclick = () => setSound(!soundOn);
+document.addEventListener('visibilitychange', () => { if (!actx || !soundOn) return; document.hidden ? actx.suspend() : actx.resume(); });
+
+// ---------- Private letter: encrypted, opens only with the password ----------
+const SEALED = {"s":"VNi3kpjXpl8WGWjscK17Qg==","i":"iDUhXIyXSnFLlWgM","c":"PPOSEXUeIHo/4jLuDanOM6DeICIwkxqUk5c0nCDErj/x1A3JL1SJs+FBpz83dpEhpux0+Crn7yfFvvdGm6TpwIgCaC5dkMne3nisQbv8ljgtvLB5HciVrpOnM68xVUg1scV9RApwQA6jTqRYSM02ElpvgKrRKcZuDt/UFrsBSHUYBUo1q/IxWHGDDIyqAzVhe4HTvuza4WhwVQnUW8wngvELyFx0d33JidosiGfm09hd79T8wRKb+oM3nb/E/ABtFItsTtcoWpfBxD4b+JIjih6cOOo/N1Rhqeo8oK65sfFwAeN4l65GervII28k3owGBpAOZ4eKsNMK8ddbqAa2cyTtkitxhlVeoqJovlSkHHdEH7a+Qbebxx3g5ZocpNZId+n1AU/jzgyre0CNAI/z5vRXbHQDC9YFDN1J2TTyJ8aTsyqDgZMURYoZww1SwnF8Qx2i0YRc11Q4sRgRJvJKU1LNf24GihWxCAyDtFthHZhrehrg2th+xQ5AV7dCcBeEivsz27zvzi7TeuzpbCd0v8lgWtAKyLERj2u1oLQ8Gf+Krza2rSRB6UA71zsMSl2DfaOmZJ2v6lHRSleSxSpiID7AEgTXfOPsZms37M/yEBu4TxnIb5ZQbRcIHYIrZZfyH4PXF/Pnh3sE5fLqrp/yD1pLlPWzXuafyWYomPGfIj2AzK5z5y/SQDpYIax2O1HKzHaQwMYYL3nAQsb4aAJYtARZHj4CkhcJG8kj7mewRd166waMinebC8el5LIAjzcwG+u3reQedBhvda5PhrdCkoSZhq2RMQjVu6Ekn53nsIW8Cg8jW1Rpi9xjs5C+3om5iK1sKHkNnWw6malUWPz5aEIMAf+zIxUAZhwTB4pLxLTSqC45JxElJQTNUm6RUdhH/0+jtCEEtC05pB210iQEbufTNyPaAe4D6BorUD73jjahQkQvIEP7xdnEmKsCeagXNCezl9J2Rbb5/aZmFgbUsnu/DmN8+naRO1WIn59gyxa72inaegB7DD4qGtJrYe2WQUmywnLoy62YhIPgbj37oJC6gX0TXWwR01M3Q2zX5gU+4Pf1SwM2pdyWnfTXimTN2qDBspg6qcF2CSZKGwXrpJYfh3ZJ0Y3HZiNHrZX77ib+IglZ43DMPba9ml14WOF/KI2cJjjaScELzgYs36gh2RVOF9XLQaA324BvfgkVH53Tu+arhkJZp2EGNm3+32q16BE5xNcCSR8yVV8NVdaoIOC5LhMIVfwhHqOi963mn3pHvrUqiujYcZ2149YH229HFnjigu7R/zTzxNCg42YsrpVHpLbY96z76JLGrVctdZnOVQeCZ3upYa62XUPmpzOg8P8Rl/f0OQw/orqBFm6i60+hmQUOz35Wy0NK2AOc60yCSi7cAdQnWYXVlGmV6nINRYRUeIG31oRjjZO1CugM+o6GHdsIgHD/DYwn2KSRyBj1tbpZ4cChKfKSlHzCWBozwdJItUXH5s6xVXPmIPGeeP0QkZV3rhwWt/uesC0oH5WLTDvw37sxoFoTx3x/eHkIk4oJxG5NhAfVpgnaB2mbFe/P78z7pDu90/SpX6z6P1D+fHpmse7G6JoHMmsowto="};
+const b64 = x => Uint8Array.from(atob(x), ch => ch.charCodeAt(0));
+async function unseal(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(SEALED.s), iterations: 300000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(SEALED.i) }, key, b64(SEALED.c))));
+}
+const letter = document.getElementById('letter'), pwIn = document.getElementById('pwIn'), pwMsg = document.getElementById('pwMsg'), pwCard = document.getElementById('pwCard');
+let letterTimers = [], unlocked = false;
+function playLetter() {
+  letterTimers.forEach(clearTimeout);
+  letter.className = 'show';
+  sparkleSfx(6, 84);
+  letterTimers = [
+    setTimeout(() => letter.classList.add('open'), 350),
+    setTimeout(() => { letter.classList.add('out'); chimeSfx(); }, 1000),
+    setTimeout(() => letter.classList.add('read'), 1900)
+  ];
+}
+document.getElementById('envBtn').onclick = () => {
+  if (unlocked) return playLetter();
+  letter.className = 'show ask'; pwMsg.textContent = ''; pwIn.value = '';
+  setTimeout(() => pwIn.focus(), 50);
+};
+async function tryOpen() {
+  const pw = pwIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!pw) return;
+  pwMsg.textContent = 'Checking…';
+  try {
+    const d = await unseal(pw);
+    document.getElementById('ltext').textContent = d.t;
+    document.getElementById('lsign').textContent = d.s;
+    unlocked = true; pwIn.blur(); playLetter();
+  } catch (e) {
+    pwMsg.textContent = 'Not quite… try again 💭';
+    pwCard.classList.remove('shake'); void pwCard.offsetWidth; pwCard.classList.add('shake');
+  }
+}
+document.getElementById('pwGo').onclick = tryOpen;
+pwIn.addEventListener('keydown', e => { if (e.key === 'Enter') tryOpen(); });
+function closeLetter() { letterTimers.forEach(clearTimeout); letter.className = ''; }
+document.getElementById('lclose').onclick = closeLetter;
+letter.addEventListener('click', e => { if (e.target === letter) closeLetter(); });
+
+// ---------- UI ----------
+document.getElementById('bCarousel').onclick = () => enter('scatter');
+document.getElementById('bCake').onclick = () => enter('explode');
+document.getElementById('bSave').onclick = savePicture;
+let light = false;
+const bTheme = document.getElementById('bTheme');
+function applyTheme(on) {
+  light = on;
+  document.body.classList.toggle('light', on);
+  renderer.setClearColor(on ? 0xf5eefb : 0x020007, 1);
+  bloom.enabled = !on;
+  bg.visible = !on;
+  main.material.uniforms.uLight.value = on ? 1 : 0;
+  main.material.blending = on ? THREE.NormalBlending : THREE.AdditiveBlending;
+  main.material.needsUpdate = true;
+  bTheme.textContent = on ? '🌙' : '☀️';
+  try { localStorage.setItem('tsyTheme', on ? 'light' : 'dark'); } catch (e) {}
+}
+bTheme.onclick = () => applyTheme(!light);
+try { if (localStorage.getItem('tsyTheme') === 'light') applyTheme(true); } catch (e) {}
+const bAuto = document.getElementById('bAuto');
+bAuto.onclick = () => { auto = !auto; bAuto.classList.toggle('on', auto); toast(auto ? 'Auto play on' : 'Auto play off — it stays on this scene'); };
+setTimeout(() => document.getElementById('hint').style.opacity = 0, 5000);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  bloom.resolution.set(innerWidth, innerHeight);
+});
+
+// ---------- Loop ----------
+const clock = new THREE.Clock();
+enter('carousel');
+function loop() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  now += dt;
+  updatePhase(dt);
+  if (stepMorph(mm, delayMain, N)) { main.geometry.attributes.position.needsUpdate = true; main.geometry.attributes.aColor.needsUpdate = true; }
+  if (figGroup.visible) stepFigure();
+  main.material.uniforms.uTime.value = now;
+  bg.material.uniforms.uTime.value = now;
+  bg.rotation.y += dt * 0.01;
+  controls.update();
+  renderFrame();
+  requestAnimationFrame(loop);
+}
+loop();
+// test hook: window.__go('party') jumps straight to a scene
+window.__go = p => enter(p);
+</script>
+</body>
+</html>
