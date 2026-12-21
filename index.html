@@ -643,7 +643,7 @@ function updatePhase(dt) {
   if (el > def.dur && !(def.hold && !auto)) enter(def.next);
 
   // carousel turns faster while it is a carousel
-  main.rotation.y += dt * (phase === 'carousel' ? 0.45 : 0.1);
+  main.rotation.y -= dt * (phase === 'carousel' ? 0.45 : 0.1);   // turn the way the horses face
 
   const p = Math.min(1, el / 3.6);
   if (phase === 'carousel' && riding) {           // ride horse no. 1, turning and bobbing with the carousel
