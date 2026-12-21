@@ -106,13 +106,13 @@
   <button id="bSound" title="Music" class="on">🔊</button>
   <button id="bAuto" class="on" title="Auto play">🔁</button>
 </div>
-<div id="envWrap"><button id="envBtn" aria-label="Open your letter"><span class="eflap"></span><span class="eseal">❤</span></button><span class="elabel">💌 Open me!</span></div>
+<div id="envWrap"><button id="envBtn" aria-label="Open your letter"><span class="eflap"></span><span class="eseal">😊</span></button><span class="elabel">✉️ Open me!</span></div>
 <div id="letter">
-  <div class="lwrap"><div class="lback"></div><div class="lpaper"></div><div class="lfront"></div><div class="lflap"></div><div class="lseal">❤</div></div>
+  <div class="lwrap"><div class="lback"></div><div class="lpaper"></div><div class="lfront"></div><div class="lflap"></div><div class="lseal">😊</div></div>
   <div id="pwCard"><div class="pwLock">🔒</div><p class="pwT">This letter is locked</p>
     <input id="pwIn" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Password">
-    <p class="pwHint">Hint: your car plate 🚗</p><button id="pwGo">Open 💌</button><p id="pwMsg"></p></div>
-  <div id="card"><button id="lclose" aria-label="Close">×</button><h2>For you 💌</h2><div id="ltext"></div><p id="lsign"></p></div>
+    <p class="pwHint">Hint: your car plate 🚗</p><button id="pwGo">Open ✨</button><p id="pwMsg"></p></div>
+  <div id="card"><button id="lclose" aria-label="Close">×</button><h2>For you ✨</h2><div id="ltext"></div><p id="lsign"></p></div>
 </div>
 <div id="flash"></div>
 <div id="toast"></div>
@@ -854,7 +854,7 @@ else {
 document.addEventListener('visibilitychange', () => { if (!actx || !soundOn) return; document.hidden ? actx.suspend() : actx.resume(); });
 
 // ---------- Private letter: encrypted, opens only with the password ----------
-const SEALED = {"s":"bverpJRMIZrB98EoKz1OGA==","i":"9A331O1PwAQhlq9J","c":"uLpDpkey/FQclO1CIi4dsqrPjmxgBg1rVh5I7Xlo2PLqepvJYNuNaDGceUb47YuKjF1b2QZbhtEk5lVT0qfCUmfI33Km/3pmKIfZ4rA9H7z0fVpB5NagS52oWQy340Eb1WfvINKdo/FD4px4rRJ/os1RGZ6+lMk3nASW2A1Y8bDJH8cWUk7sHMi1nVrOtrXR08+lnFxjNVJ9eA7tTuFhYCeoM9QzDGJsYWhJmxq79YVm67RUtbm2uwH34BHptxbQBsIz534h0t+hfSEFNyRAJfv91Jl5eil/N1F38zs5v251suHHPh9089KAwHZMF0gqDv9eOowIwn7KicE9usYOfVcCA1Q7SGPPfag/SJev7CUV2Q2u3AiNBhRii9Myjt2t5NFTJweTnaSBw6C5CH6XjP1qGpmc0IRoBr5GAXqNsgiEK38+oSZFnJ0aosT2pCXD04TuMWAA7S5s4E7gFe0mGfC7nX8HjDRThum8YLCU8chqU2He/6Hy/jFprNaWYpbfBoqpfi0YiTryLDN1cejFDE2pVkkyqKsfRjmWlZiOPtnswqSqmjAVKJC2gZhxfPKbqWrmk4rIye9ASOct+rOEHxkPoV3ereNdW3iZ3EA3lj2saTTRBhWD2XEdYeXMLDKNov0pVMh9Kzc/mBl3UTOuwZ7YJ9Dz6pHXkvZqEuuDfNa8aAzfK1wHe2BQOIfkiVe09/uTrNiQJgRIWsdPm+o4FWQV4/B7sP8/xaA06AB0qgYfoyBhYlScyiLc9d9f3jyB37opYSxZ6C3woYH9G0M9BhNSCl8EZ8nov910r8+xnBUOXfqG0XXD21I++83eq0GS98zl4Z+fYpaJKY8oE1pmCjodhz5TvaPI2YwFdOqkFADqsNpadPhs5UA1COwB+SkbIALXVQfxZ5nIEVUpXjqGG8ehWm1N70XqVWkz58tlp9a41rB1QLV6H6v55sgzkSvcCltr+AYOL7BjULi8NflfM1UhhkC/fsveB+h0FydQiuPdXEwaBY8F65bEv5EzMYFLBL5I5gINek+hiX24/3eKwIoc0GdoejKGo4XU3v4t/9E8448poo7a1F3brFEEYNMlEgHLCNZPq1CbAhIKx7hOZOYojY3mLdGABdxBHJbWuIgWlo+MJSBLLYNzr6m0gyfZK7Jiqhz8E8b5GsOr0EXFd53YTplaUClwYkuxLZE0JH5ww6T5YUiDyrSuoeo8gKuuvRVkWZTK+90+WQ2+iqNyPs1/nVEoA/S3vVhAg8heZ8IBbLxeZQRxblt2ONGsMGU2jEIydsBw2UQPOOSBL54BH7hw0oQQHFoQx7rE9FCWPz3dJe78uw4kuVISk/HV5ecakFGrxJLKhUuWFDIdrXv+oZcfvAylzaaXaqL0h8H8uZrw6tL63B65MhgtRScI9JvrYOI0X0dU9WXFWIotD0SAzgekAWr8a5vttthn7zS1g8lCAzUc41FZoTjXtw2MM0opHNps98TfZUmNEHKSSv+ILDj0VvzD6cvtklbGaO52y9calwoevAiXK2pOFhUCkjk4BJ8chlGdEfvXCiAABT4cnaIcJLUoWc33daVvx10MZ3BVIipwu1Y="};
+const SEALED = {"s":"+dtk6lvQK3FT1Wd8/IMWRQ==","i":"vSlhKtXo+jeYfRvX","c":"SLIlisa9+t2CJ4L0swJooWV/Ivex1VU9Co5aZdTnx9iXQzd3qBzzXCwwUUtGbfsblKtSCG0OT60kh5qZs4diU+DZkv5adFqiDHkLjNlKay1SRQ2/GdF3IeXmYJ/Q5j/v58w4CbDUFinSthNhRnZCX1JnH1Bqa5c2JToL3QphTnEwAfP+JIETc+GPrzNa1H5VwCu/jAg+1guAE4wwPyQacPFmKxzpvapyW3hU31t4v6zZJnh7RyxFR4QxV9XB5LJ4TX8MVgVk0qljTuc0e86tfIgd2Rdj21fCguP2sI8vedWsx8fhi4ENGfjPiq9tcfdvHiDzOpuQDQxWZT+HNhe0j/SGCcnOXg/i/pRG0huVjE3A+i6/Am1YimbwPcCd+IvQBXT3sStb84LSqnJcFn0TiLtB66QJM2qcguJ4PG/8VdS8rBhpg51o5Tajd5RNub0WqNSZmE4Uum97mBmLBOHwiHM38WsywPfxBTpz09sHtqT02WEyBwLIXpAib+eSC+Lt5oWFnWnFEKzhViQ5fSnBGWSq6MsIBSnW4kNfG/oP5C/W+N5OaM5BFW5EhCr2mxqEWC+YCucCLpHOsa8HqfDNq6MPNRYlTbFFItepcQL8A3RSjWtjh+9dclubKWOnpQpFxj0f2uWn7+xH9qeJi/sVWLp0Z8WJHKZgzqYnR4VknInYLvcQmYBvmMEVSPJMkBReVU2y2rPmFScOsWqZTYMRJbowf71V6He/POvhQ6l+ARjv9VKD/80hbM0+pzoZsBhpO26UKvRmfJCfTCYA2m5sMcbCN/1O+JobHYzPm0Nf4ZIb01HnVNiaLN0Rt/eeWJzCG4F3NIqBLDo/NEvXlBUwt/OUlm8RpvJjgP1bgJuCc8R8RIaC6KvPcLmAIUK8YlxsM6jq2gNpNcxOsGNacbX+74brDGemzssg+OnkRATRAvt6dvYNN+mCC+lWzrk9YuVqjnwmRTL8MLzHvx6F1gwBrlpcdOldFxuG8FZJgFUuP1hee2bQCRR4miQRk1zyLA9nt0sI0C3GiiMSioNeN4fF+t3eqx+Eu28VBWltinE1hJ21Ujd8+lbTfQxptv53JjbYIvv6vlFy5bi0g7ejww4fX3Ni9kdY41hGyiJmIfgFGoeH80G655obteMmydPT1MJg+AMeLk8HVwlRmeGzVtdn369q76GvzQ69PPIqR8s80V1GQN8tUXnAQE3jIrVpbQGu8v2hTMH+vv2CDuCllICXCmsDIrzQfzbzIQ1w7V/oya3nB9b9EPmLKducf6DQv4MNGefcC5He01wu6pQ68Fbh2vS/8A1ObpcjTiTZDRCt6SC4CwIMkaCz4BjbXxh+bTIYxtwQoG414/kYjq2TMVnhRvs/G69oNZgz9aHHuZfkDZdPDTx5bf66Avcv1FfOlDAjLn0FN3Pa+bPI4yObVVeQ8SJrQT20O4fTwKMDhQBfjiqa5GGwl0RHJUpccmUDxrYeiM+1rjqQayhYoyP+ptBGrwzaVu4/ooMyaTnd6Y8LnU9hfVONZjtBARagCo9tPGP9vjIbMJvsm4VO0e6VGA5IeL8H1b6BHz2mHxwgQ28PYUzhuyWp"};
 const b64 = x => Uint8Array.from(atob(x), ch => ch.charCodeAt(0));
 async function unseal(pw) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
