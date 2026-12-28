@@ -406,7 +406,26 @@ const POSE_DEFS = [
     elL: [-0.05, 1.3, -0.3], elR: [-0.05, 1.3, 0.3], haL: [-0.08, 1.65, -0.18], haR: [-0.08, 1.65, 0.18], neck: [-0.02, 1.15, 0], head: [-0.02, 1.38, 0],
     hpL: [0.02, -0.02, -0.1], knL: [0.52, 0.1, -0.11], anL: [1.0, 0.25, -0.11], toL: [1.15, 0.36, -0.1],
     hpR: [0.02, -0.02, 0.1], knR: [0.52, 0.1, 0.11], anR: [1.0, 0.25, 0.11], toR: [1.15, 0.36, 0.1],
-    hamA: [-0.12, 0.45, -0.3], hamC: [0.05, -0.25, 0], hamB: [-0.12, 0.45, 0.3] } }
+    hamA: [-0.12, 0.45, -0.3], hamC: [0.05, -0.25, 0], hamB: [-0.12, 0.45, 0.3] } },
+  // ---- aerial hoop (lyra) ----
+  { name: 'Hoop seat', face: [1, 0, 0], hands: [0, 0], hoop: { c: [0, 0.75, 0], e1: [0, 1, 0], e2: [0, 0, 1] }, j: {
+    hip: [0, 0, 0], waist: [0, 0.45, 0], chest: [0, 0.9, 0], shL: [0, 0.93, -0.2], shR: [0, 0.93, 0.2],
+    elL: [0.02, 0.86, -0.5], elR: [0.02, 0.86, 0.5], haL: [0, 0.95, -0.8], haR: [0, 0.95, 0.8], neck: [0, 1.15, 0], head: [0, 1.38, 0],
+    hpL: [0.02, -0.02, -0.1], knL: [0.45, -0.08, -0.13], anL: [0.5, -0.58, -0.1], toL: [0.64, -0.64, -0.1],
+    hpR: [0.02, -0.02, 0.1], knR: [0.45, -0.08, 0.13], anR: [0.42, -0.55, 0.1], toR: [0.56, -0.62, 0.1],
+    hamA: [0, 0, -0.2], hamC: [0, -0.1, 0], hamB: [0, 0, 0.2] } },
+  { name: 'Hoop knee hang', face: [1, 0, 0], hands: [0, 0], hoop: { c: [0, 1.42, 0], e1: [0, 1, 0], e2: [0, 0, 1] }, j: {
+    hip: [0, 0, 0], waist: [0, -0.45, 0], chest: [0, -0.9, 0], shL: [0, -0.95, -0.2], shR: [0, -0.95, 0.2],
+    elL: [0.1, -1.2, -0.5], elR: [0.1, -1.2, 0.5], haL: [0.15, -1.35, -0.86], haR: [0.15, -1.35, 0.86], neck: [0, -1.18, 0], head: [0, -1.38, 0],
+    hpL: [0, 0.06, -0.1], knL: [0.05, 0.6, -0.18], anL: [-0.32, 0.9, -0.16], toL: [-0.45, 1.02, -0.15],
+    hpR: [0, 0.06, 0.1], knR: [0.05, 0.6, 0.18], anR: [-0.32, 0.9, 0.16], toR: [-0.45, 1.02, 0.15],
+    hamA: [0, 0, -0.2], hamC: [0, 0.1, 0], hamB: [0, 0, 0.2] } },
+  { name: 'Hoop split', face: [1, 0.15, 0], hands: [0, 0], hoop: { c: [0, 0.8, 0], e1: [0, 1, 0], e2: [1, 0, 0] }, j: {
+    hip: [0, 0, 0], waist: [0, 0.45, 0], chest: [0, 0.9, 0], shL: [0, 0.93, -0.2], shR: [0, 0.93, 0.2],
+    elL: [0.02, 1.3, -0.28], elR: [0.02, 1.3, 0.28], haL: [0, 1.6, -0.06], haR: [0, 1.6, 0.06], neck: [0, 1.15, 0], head: [0.02, 1.37, 0],
+    hpL: [0.02, 0, -0.1], knL: [0.6, 0.1, -0.1], anL: [1.08, 0.36, -0.1], toL: [1.24, 0.47, -0.1],
+    hpR: [-0.02, 0, 0.1], knR: [-0.6, 0.1, 0.1], anR: [-1.08, 0.36, 0.1], toR: [-1.24, 0.47, 0.1],
+    hamA: [0, 0, -0.2], hamC: [0, -0.1, 0], hamB: [0, 0, 0.2] } }
 ];
 // Riding pose for the carousel: sitting astride, hands on the pole in front
 const RIDE_DEF = { face: [1, 0, 0], hands: [0, 0], j: {
@@ -416,7 +435,7 @@ const RIDE_DEF = { face: [1, 0, 0], hands: [0, 0], j: {
   hpR: [0, -0.02, 0.12], knR: [0.35, -0.22, 0.48], anR: [0.28, -0.72, 0.42], toR: [0.45, -0.78, 0.42],
   hamA: [0, 0, 0], hamC: [0, 0, 0], hamB: [0, 0, 0] } };
 let riding = false;
-const toPose = p => { const a = new Float32Array(NJ * 3); JN.forEach((n, i) => a.set(p.j[n], i * 3)); return { j: a, face: p.face, hands: p.hands }; };
+const toPose = p => { const a = new Float32Array(NJ * 3); JN.forEach((n, i) => a.set(p.j[n], i * 3)); return { j: a, face: p.face, hands: p.hands, hoopG: p.hoop || null }; };
 const POSES = POSE_DEFS.map(toPose), RIDE = toPose(RIDE_DEF);
 
 // Particle → body-part binding (built once)
@@ -457,13 +476,23 @@ const FIG_SCATTER = build(M, [{ w: 1, f: v => { const d = unitVec(), r = rand(2.
 // Live pose state
 const J = new Float32Array(NJ * 3), face = [1, 0, 0], hands = [1, 1];
 const POSE_TIME = 3.4, BLEND = 1.6;
+const HOOP_R = 0.85, HC = [0, 0.75, 0], HE1 = [0, 1, 0], HE2 = [0, 0, 1], HANG = [0.06, 4.2, 0];
+let hoopAmt = 0;
 function updatePose(tp) {
+  hoopAmt = 0;
   if (riding) { J.set(RIDE.j); face[0] = 1; face[1] = 0; face[2] = 0; J[JI.head * 3 + 1] += Math.sin(now * 2.2) * 0.02; return; }
   const n = POSES.length, idx = Math.floor(tp / POSE_TIME), cur = POSES[idx % n], prev = POSES[Math.max(0, idx - 1) % n];
   const raw = idx === 0 ? 1 : Math.min(1, (tp - idx * POSE_TIME) / BLEND), e = easeInOut(raw);
   for (let i = 0; i < NJ * 3; i++) J[i] = prev.j[i] + (cur.j[i] - prev.j[i]) * e;
   for (let i = 0; i < 3; i++) face[i] = prev.face[i] + (cur.face[i] - prev.face[i]) * e;
   hands[0] = prev.hands[0] + (cur.hands[0] - prev.hands[0]) * e; hands[1] = prev.hands[1] + (cur.hands[1] - prev.hands[1]) * e;
+  const ga = prev.hoopG || cur.hoopG, gb = cur.hoopG || prev.hoopG;            // silks ⇄ hoop
+  hoopAmt = (prev.hoopG ? 1 : 0) + ((cur.hoopG ? 1 : 0) - (prev.hoopG ? 1 : 0)) * e;
+  if (ga) {
+    for (let k = 0; k < 3; k++) { HC[k] = ga.c[k] + (gb.c[k] - ga.c[k]) * e; HE1[k] = ga.e1[k] + (gb.e1[k] - ga.e1[k]) * e; HE2[k] = ga.e2[k] + (gb.e2[k] - ga.e2[k]) * e; }
+    const u1 = norm(HE1), d = u1[0] * HE2[0] + u1[1] * HE2[1] + u1[2] * HE2[2], u2 = norm([HE2[0] - u1[0] * d, HE2[1] - u1[1] * d, HE2[2] - u1[2] * d]);
+    for (let k = 0; k < 3; k++) { HE1[k] = u1[k]; HE2[k] = u2[k]; }
+  }
   const br = Math.sin(now * 1.6) * 0.015;                                 // breathing
   J[JI.chest * 3 + 1] += br; J[JI.head * 3 + 1] += br;
 }
@@ -523,6 +552,23 @@ function poseParticles(out, nrm) {
       const wd = norm(cross(d, Math.abs(d[1]) > 0.7 ? [1, 0, 0] : [0, 1, 0])), nn = cross(d, wd);
       p = [c0[0] + wd[0] * fC[i] * width, c0[1] + wd[1] * fC[i] * width, c0[2] + wd[2] * fC[i] * width];
       n = [nn[0] * fS[i], nn[1] * fS[i], nn[2] * fS[i]];
+      if (hoopAmt > 0.001) {                     // the same fabric particles become the hoop and its strap
+        let ph, nh; const t = fT[i];
+        const top = [HC[0] + HE1[0] * HOOP_R, HC[1] + HE1[1] * HOOP_R, HC[2] + HE1[2] * HOOP_R];
+        if (k !== K_HAM && t < 0.3) {
+          const q = t / 0.3, sd = norm(cross(HE1, HE2));
+          ph = [HANG[0] + (top[0] - HANG[0]) * q + sd[0] * fC[i] * 0.035, HANG[1] + (top[1] - HANG[1]) * q + sd[1] * fC[i] * 0.035, HANG[2] + (top[2] - HANG[2]) * q + sd[2] * fC[i] * 0.035];
+          nh = [HE2[0] * fS[i], HE2[1] * fS[i], HE2[2] * fS[i]];
+        } else {
+          const u = k === K_HAM ? t : (k === K_SILK_A ? 0 : 0.5) + 0.5 * (t - 0.3) / 0.7, th = u * TAU;
+          const dir = [HE1[0] * Math.cos(th) + HE2[0] * Math.sin(th), HE1[1] * Math.cos(th) + HE2[1] * Math.sin(th), HE1[2] * Math.cos(th) + HE2[2] * Math.sin(th)];
+          const hn = cross(HE1, HE2), ph2 = fC[i] * Math.PI, cp = Math.cos(ph2), sp = Math.sin(ph2);
+          nh = [dir[0] * cp + hn[0] * sp, dir[1] * cp + hn[1] * sp, dir[2] * cp + hn[2] * sp];
+          ph = [HC[0] + dir[0] * HOOP_R + nh[0] * 0.045, HC[1] + dir[1] * HOOP_R + nh[1] * 0.045, HC[2] + dir[2] * HOOP_R + nh[2] * 0.045];
+        }
+        const h = hoopAmt; p = [p[0] + (ph[0] - p[0]) * h, p[1] + (ph[1] - p[1]) * h, p[2] + (ph[2] - p[2]) * h];
+        if (h > 0.5) n = nh;
+      }
     }
     const j = i * 3; out[j] = p[0]; out[j + 1] = p[1]; out[j + 2] = p[2]; nrm[j] = n[0]; nrm[j + 1] = n[1]; nrm[j + 2] = n[2];
   }
@@ -548,9 +594,23 @@ figGroup.visible = false;
 // assembling in from sparkles / dissolving back out
 const asm = { t0: -99, dur: 3.0, dir: 0 };          // dir 1 = forming, 0 = dissolving
 let poseT0 = 0;
+const HOOP_COL = [1, 0.8, 0.38];
+let lastHoopAmt = -1;
+function tintProps() {
+  if (Math.abs(hoopAmt - lastHoopAmt) < 0.004) return;
+  lastHoopAmt = hoopAmt;
+  const c = fig.geometry.attributes.aColor, a = c.array, h = hoopAmt;
+  for (let i = 0; i < M; i++) {
+    const k = fKind[i]; if (k !== K_SILK_A && k !== K_SILK_B && k !== K_HAM) continue;
+    const j = i * 3, jit = figColors[j] / SILK[0];
+    for (let q = 0; q < 3; q++) a[j + q] = (SILK[q] + (HOOP_COL[q] - SILK[q]) * h) * jit;
+  }
+  c.needsUpdate = true;
+}
 function stepFigure() {
   updatePose(now - poseT0);
   poseParticles(figBase, figNrm);
+  tintProps();
   const t = (now - asm.t0) / asm.dur, S = FIG_SCATTER.pos;
   for (let i = 0; i < M; i++) {
     let l = (t - delayFig[i] * 0.35) / 0.65; l = l < 0 ? 0 : l > 1 ? 1 : l;
@@ -618,7 +678,7 @@ const PH = {
   explode:  { dur: 1.4, next: 'cake' },
   cake:     { dur: 2.6, next: 'spin' },
   spin:     { dur: 3.8, next: 'party' },
-  party:    { dur: 17.5, next: 'scatter', hold: true },
+  party:    { dur: 27.5, next: 'scatter', hold: true },   // 5 silks poses + 3 hoop poses
   scatter:  { dur: 1.5, next: 'carousel' }
 };
 let now = 0, phase = '', phaseT0 = 0, auto = true, figOpacity = 0, figRot = 0;
