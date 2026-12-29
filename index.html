@@ -79,6 +79,11 @@
     font:600 14px 'Poppins',sans-serif;color:#fff;background:linear-gradient(135deg,#ff9a3c,#ff4f9a);display:none}
   #blowBtn.show{display:block;animation:blowPulse 1.2s ease-in-out infinite}
   @keyframes blowPulse{0%,100%{transform:scale(1);box-shadow:0 0 10px rgba(255,150,80,.6)}50%{transform:scale(1.07);box-shadow:0 0 26px rgba(255,150,80,1)}}
+  #starBtn{position:fixed;left:0;top:0;width:90px;height:90px;padding:0;border:none;background:none;z-index:6;display:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #starBtn b{position:absolute;left:0;right:0;top:20px;font-size:40px;line-height:44px;color:#fff6c8;text-shadow:0 0 10px #ffd86b,0 0 22px #ffb347}
+  #starBtn .tail{position:absolute;left:55px;top:30px;width:110px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ffe9a0,rgba(255,216,107,0));transform:rotate(-12deg);transform-origin:left;pointer-events:none}
+  #starBtn span{position:absolute;left:0;right:0;top:66px;font:600 12px 'Poppins',sans-serif;color:#ffe9a0;text-shadow:0 0 6px #000}
+  body.light #starBtn b{color:#e09a1a} body.light #starBtn span{color:#9a3c78;text-shadow:0 0 6px #fff}
   #wa{display:inline-block;margin-top:10px;padding:7px 18px;border-radius:999px;border:1.5px solid #25a35a;color:#1c8a4a;font-weight:600;font-size:14px;text-decoration:none}
   #pwMsg{min-height:1.2em;font-size:13px;color:#c0407e;margin:.7em 0 0}
   .shake{animation:shake .45s}
@@ -909,7 +914,7 @@ function drawShow() {
   if (fx.width !== sw || fx.height !== sh) { fx.width = sw; fx.height = sh; }
   const g = fx.getContext('2d');
   g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
-  if (!on) { drawBlow(g); return; }
+  if (!on) { drawBlow(g); drawCatch(g); return; }
   const move = easeInOut(Math.max(0, Math.min(1, t / 0.9, (SHOW - t) / 0.9)));   // out, hold, back
   g.fillStyle = light ? `rgba(246,240,252,${0.82 * move})` : `rgba(8,0,22,${0.72 * move})`;
   g.fillRect(0, 0, innerWidth, innerHeight);
@@ -961,7 +966,7 @@ let blowT = -99, pops = null, popN = -1;
 const cakeReady = () => mm.to === CAKE.pos && now - mm.t0 > 2.6;
 const blowing = () => now - blowT < BLOW;
 function blowCandles() {
-  if (!cakeReady() || blowing() || now - capT < SHOW) return;
+  if (!cakeReady() || blowing() || catching() || now - capT < SHOW) return;
   blowT = now; popN = -1;
   whooshSfx(1.1, false); setTimeout(chimeSfx, 3600); setTimeout(() => sparkleSfx(18, 84), 3900);
 }
@@ -977,7 +982,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 });
 // flames are tag 1 in the cake: they stream away, stay out, then light up again
 function stepFlames() {
-  blowBtn.classList.toggle('show', cakeReady() && !blowing() && now - capT >= SHOW);
+  blowBtn.classList.toggle('show', cakeReady() && !blowing() && !catching() && now - capT >= SHOW);
   const t = now - blowT;
   if (t < 0 || t >= 6.5 || mm.to !== CAKE.pos) return;
   const P_ = main.geometry.attributes.position.array, tag = mm.tag;
@@ -1014,6 +1019,50 @@ function drawBlow(g) {
   g.fillStyle = light ? '#8a4fe0' : '#ffd86b';
   const mw = g.measureText(msg).width; if (mw > W * 0.9) g.font = `${Math.floor(fs * 0.85 * W * 0.9 / mw)}px Pacifico, cursive`;
   g.fillText(msg, W / 2, H * 0.46); g.globalAlpha = 1;
+}
+
+// ---------- Catch a shooting star ----------
+const starBtn = document.createElement('button');
+starBtn.id = 'starBtn'; starBtn.setAttribute('aria-label', 'Catch the shooting star');
+starBtn.innerHTML = '<i class="tail"></i><b>✦</b><span>catch me!</span>';
+document.body.appendChild(starBtn);
+const FLY = 5.5, GAP = 14, CAUGHT = 4.5;
+let flyT = 8, caughtT = -99, caughtAt = [0, 0], starBits = null;
+const catching = () => now - caughtT < CAUGHT;
+function stepStar() {
+  const busy = blowing() || catching() || now - capT < SHOW || document.getElementById('letter').classList.contains('show');
+  if (busy) flyT = Math.max(flyT, now + 4);                  // wait for a quiet moment
+  const k = (now - flyT) / FLY;
+  if (k >= 1) flyT = now + GAP;
+  const on = !busy && k >= 0 && k < 1;
+  starBtn.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  const x = innerWidth - (innerWidth + 40) * k + 20 - 45, y = innerHeight * (0.3 + 0.22 * k) - 45;
+  starBtn.style.transform = `translate(${x}px,${y}px)`;
+  starBtn.style.opacity = Math.min(1, k * 8, (1 - k) * 8);
+}
+starBtn.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (catching()) return;
+  const r = starBtn.getBoundingClientRect();
+  caughtAt = [r.left + r.width / 2, r.top + r.height / 2]; caughtT = now; flyT = now + CAUGHT + GAP;
+  starBits = Array.from({ length: 70 }, () => ({ a: rand(0, TAU), v: rand(50, 190), r: rand(3, 7), c: ['#ffd86b', '#ffffff', '#ff8fd0'][Math.floor(rand(0, 3))] }));
+  starBtn.style.display = 'none'; sparkleSfx(16, 88); chimeSfx();
+});
+function drawCatch(g) {
+  const t = now - caughtT;
+  if (t < 0 || t >= CAUGHT) return;
+  const W = innerWidth, H = innerHeight, life = Math.max(0, 1 - t / 2);
+  if (life) {
+    g.globalAlpha = life;
+    starBits.forEach(b => { const d = b.v * (1 - Math.exp(-2.5 * t)); star4(g, caughtAt[0] + Math.cos(b.a) * d, caughtAt[1] + Math.sin(b.a) * d + 25 * t * t, b.r, light ? '#e09a1a' : b.c, 8); });
+  }
+  g.globalAlpha = Math.max(0, Math.min(1, t / 0.4, (CAUGHT - t) / 0.5));
+  g.textAlign = 'center'; g.shadowBlur = 14; g.shadowColor = light ? 'rgba(255,255,255,.95)' : 'rgba(20,0,40,.95)';
+  [['You caught it! 🌠', H * 0.44, Math.min(40, W * 0.09)], ['Your dream will come true ✨', H * 0.44 + Math.min(46, W * 0.11), Math.min(28, W * 0.062)]].forEach(([m, y, f]) => {
+    g.font = `${Math.round(f)}px Pacifico, cursive`; g.fillStyle = light ? '#8a4fe0' : '#ffd86b'; g.fillText(m, W / 2, y);
+  });
+  g.globalAlpha = 1;
 }
 
 // ---------- Save as picture ----------
@@ -1292,6 +1341,7 @@ function loop() {
   updatePhase(dt);
   if (stepMorph(mm, delayMain, N)) { main.geometry.attributes.position.needsUpdate = true; main.geometry.attributes.aColor.needsUpdate = true; }
   stepFlames();
+  stepStar();
   if (figGroup.visible) stepFigure();
   main.material.uniforms.uTime.value = now;
   bg.material.uniforms.uTime.value = now;
