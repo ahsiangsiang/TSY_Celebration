@@ -84,6 +84,14 @@
   #tapMusic.show{opacity:1}
   body.light #tapMusic{color:#4a2a6a;background:rgba(255,255,255,.7);border-color:rgba(120,80,160,.3)}
   @keyframes tmPulse{50%{transform:translate(-50%,-50%) scale(1.06)}}
+  #rmenu{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 56px);transform:translateX(-50%);display:none;flex-direction:column;gap:6px;
+    padding:8px;border-radius:16px;background:rgba(20,8,40,.9);border:1px solid rgba(255,160,220,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:8}
+  #rmenu.show{display:flex}
+  #rmenu button{font:600 14px 'Poppins',sans-serif;color:#fff;text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 18px;white-space:nowrap;cursor:pointer}
+  #rmenu button.on{background:rgba(255,120,200,.35);border-color:rgba(255,160,220,.8)}
+  body.light #rmenu{background:rgba(255,255,255,.95);border-color:rgba(200,90,160,.35)}
+  body.light #rmenu button{color:#4a2a6a;background:rgba(120,80,160,.06);border-color:rgba(120,80,160,.2)}
+  body.light #rmenu button.on{background:rgba(230,120,190,.3)}
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
   #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,8,40,.85);border:1px solid rgba(255,160,220,.5);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center}
 </style>
@@ -99,8 +107,7 @@
 <div id="hint">DRAG TO ROTATE · PINCH TO ZOOM</div>
 <div id="tapMusic">🎵 Tap anywhere for music</div>
 <div id="bar">
-  <button id="bCarousel" title="Carousel">🎠</button>
-  <button id="bCake" title="Cake">🎂</button>
+  <button id="bRoutine" title="Choose a routine">🤸 Routine</button>
   <button id="bSave">📸 Save</button>
   <button id="bTheme" title="Dark / light">☀️</button>
   <button id="bSound" title="Music" class="on">🔊</button>
@@ -113,6 +120,13 @@
     <input id="pwIn" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Password">
     <p class="pwHint">Hint: your car plate 🚗</p><button id="pwGo">Open ✨</button><p id="pwMsg"></p></div>
   <div id="card"><button id="lclose" aria-label="Close">×</button><h2>For you ✨</h2><div id="ltext"></div><p id="lsign"></p></div>
+</div>
+<div id="rmenu">
+  <button data-r="carousel">🎠 Carousel ride</button>
+  <button data-r="run">🏃‍♀️ Running</button>
+  <button data-r="silks">🎀 Aerial silks</button>
+  <button data-r="hoop">⭕ Aerial hoop</button>
+  <button data-r="all">🎂 Full show</button>
 </div>
 <div id="flash"></div>
 <div id="toast"></div>
@@ -515,8 +529,9 @@ function updatePose(tp) {
     const f0 = POSES[0].face, w = leapP < 0.4 ? 0 : e; face[0] = 1 + (f0[0] - 1) * w; face[1] = f0[1] * w; face[2] = 0;
     hands[0] = hands[1] = w; return;
   }
-  const n = POSES.length, idx = Math.floor(tp / POSE_TIME), cur = POSES[idx % n], prev = POSES[Math.max(0, idx - 1) % n];
-  const raw = idx === 0 ? 1 : Math.min(1, (tp - idx * POSE_TIME) / BLEND), e = easeInOut(raw);
+  const list = ROUTINES[routine], n = list.length, idx = Math.floor(tp / POSE_TIME), cur = POSES[list[idx % n]];
+  const prev = idx === 0 ? (snap || cur) : POSES[list[(idx - 1) % n]];
+  const raw = idx === 0 ? (snap ? Math.min(1, tp / BLEND) : 1) : Math.min(1, (tp - idx * POSE_TIME) / BLEND), e = easeInOut(raw);
   for (let i = 0; i < NJ * 3; i++) J[i] = prev.j[i] + (cur.j[i] - prev.j[i]) * e;
   for (let i = 0; i < 3; i++) face[i] = prev.face[i] + (cur.face[i] - prev.face[i]) * e;
   hands[0] = prev.hands[0] + (cur.hands[0] - prev.hands[0]) * e; hands[1] = prev.hands[1] + (cur.hands[1] - prev.hands[1]) * e;
@@ -629,6 +644,11 @@ figGroup.visible = false;
 // assembling in from sparkles / dissolving back out
 const asm = { t0: -99, dur: 3.0, dir: 0 };          // dir 1 = forming, 0 = dissolving
 let poseT0 = 0, runAng = 0, leapRot = 0;
+const ROUTINES = { all: [0, 1, 2, 3, 4, 5, 6, 7], silks: [0, 1, 2, 3, 4], hoop: [5, 6, 7] };
+let routine = 'all', snap = null;
+function snapPose() {
+  snap = { j: J.slice(), face: face.slice(), hands: hands.slice(), hoopG: hoopAmt > 0.5 ? { c: HC.slice(), e1: HE1.slice(), e2: HE2.slice() } : null };
+}
 const leapFrom = new THREE.Vector3();
 const HOOP_COL = [1, 0.8, 0.38];
 let lastHoopAmt = -1;
@@ -736,7 +756,8 @@ function enter(p) {
     case 'leap':     running = false; leaping = true; leapFrom.copy(figGroup.position); leapRot = figGroup.rotation.y; whooshSfx(1.6, true); sparkleSfx(12, 88); break;
     case 'party':    if (leaping) { leaping = false; propAmt = 1; hairWind = 0; poseT0 = now; figRot = figGroup.rotation.y; fig.scale.setScalar(1.2); fig.position.x = -0.18; }
                      title.classList.add('show'); sparkleSfx(14, 84); break;
-    case 'scatter':  morphTo(mm, SPHERE, 1.4, easeOut, -0.9, true); figOut(); title.classList.remove('show'); whooshSfx(1.2, true); break;
+    case 'scatter':  if (pick === 'all') routine = 'all';
+                       morphTo(mm, SPHERE, 1.4, easeOut, -0.9, true); figOut(); title.classList.remove('show'); whooshSfx(1.2, true); break;
   }
 }
 
@@ -1025,8 +1046,26 @@ document.getElementById('lclose').onclick = closeLetter;
 letter.addEventListener('click', e => { if (e.target === letter) closeLetter(); });
 
 // ---------- UI ----------
-document.getElementById('bCarousel').onclick = () => enter('scatter');
-document.getElementById('bCake').onclick = () => enter('explode');
+const rmenu = document.getElementById('rmenu');
+let pick = 'all';
+function markPick() { rmenu.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === pick)); }
+document.getElementById('bRoutine').onclick = e => { e.stopPropagation(); markPick(); rmenu.classList.toggle('show'); };
+addEventListener('pointerdown', e => { if (!rmenu.contains(e.target) && e.target.id !== 'bRoutine') rmenu.classList.remove('show'); });
+function setAuto(on) { auto = on; bAuto.classList.toggle('on', on); }
+const ensureCake = () => { if (mm.to !== CAKE.pos) morphTo(mm, CAKE, 2.2, easeInOut, 1.8); };
+rmenu.querySelectorAll('button').forEach(b => b.onclick = () => {
+  const r = b.dataset.r; pick = r; rmenu.classList.remove('show');
+  const names = { carousel: 'Carousel ride', run: 'Running', silks: 'Aerial silks', hoop: 'Aerial hoop', all: 'Full show' };
+  if (r === 'all') { routine = 'all'; snap = null; setAuto(true); enter('explode'); }
+  else if (r === 'carousel') { setAuto(false); enter('scatter'); }
+  else if (r === 'run') { routine = 'all'; snap = null; setAuto(true); ensureCake(); title.classList.remove('show'); enter('run'); }
+  else {                                            // silks or hoop: loop just those poses
+    setAuto(false);
+    if (phase === 'party' && !leaping) { snapPose(); routine = r; poseT0 = now; }
+    else { routine = r; snap = null; ensureCake(); title.classList.remove('show'); enter('spin'); }
+  }
+  toast(names[r] + (r === 'silks' || r === 'hoop' || r === 'carousel' ? ' — on repeat' : ''));
+});
 document.getElementById('bSave').onclick = savePicture;
 let light = false;
 const bTheme = document.getElementById('bTheme');
