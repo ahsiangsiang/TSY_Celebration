@@ -844,24 +844,104 @@ function placeCapri() {
   capri.width = w * pr; capri.height = h * pr;
   Object.assign(capri.style, { width: w + 'px', height: h + 'px', left: '10px', top: top + 'px' });
 }
-function drawCapri() {
-  const g = capri.getContext('2d'), W = capri.width, H = capri.height, u = W / 200;
-  g.clearRect(0, 0, W, H);
-  const pts = CAP.map(([x, y, r]) => [W * (0.08 + 0.84 * x), H * (0.07 + 0.66 * y), r]);
-  g.lineWidth = Math.max(1, u); g.strokeStyle = light ? 'rgba(138,79,224,.45)' : 'rgba(190,200,255,.4)';
-  g.beginPath(); CAP_LINK.forEach((i, k) => k ? g.lineTo(pts[i][0], pts[i][1]) : g.moveTo(pts[i][0], pts[i][1])); g.stroke();
+// draws the constellation into box (x, y, W, H); "drawn" 0..1 traces the lines star by star
+function paintCapri(g, x0, y0, W, H, drawn, label, glow) {
+  const u = W / 200;
+  const pts = CAP.map(([x, y, r]) => [x0 + W * (0.08 + 0.84 * x), y0 + H * (0.07 + 0.66 * y), r]);
+  g.save();
+  g.lineWidth = Math.max(1, u * (1 + glow)); g.strokeStyle = light ? `rgba(138,79,224,${0.45 + 0.4 * glow})` : `rgba(190,200,255,${0.4 + 0.5 * glow})`;
+  const n = drawn * (CAP_LINK.length - 1);
+  g.beginPath(); g.moveTo(pts[CAP_LINK[0]][0], pts[CAP_LINK[0]][1]);
+  for (let k = 1; k < CAP_LINK.length && k - 1 < n; k++) {
+    const f = Math.min(1, n - (k - 1)), A = pts[CAP_LINK[k - 1]], B = pts[CAP_LINK[k]];
+    g.lineTo(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f);
+  }
+  g.stroke();
   g.shadowColor = light ? 'rgba(224,154,26,.6)' : 'rgba(255,216,107,.95)';
   pts.forEach(([x, y, r], i) => {
     const tw = 0.7 + 0.3 * Math.sin(now * (1.6 + i * 0.23) + i * 2.1);
-    const R = 4.6 * u * r * tw, q = R * 0.22;
-    g.shadowBlur = 8 * u * tw; g.fillStyle = light ? '#c9820f' : '#fff3c4';
-    g.beginPath(); g.moveTo(x, y - R);                       // four-point sparkle
-    g.quadraticCurveTo(x + q, y - q, x + R, y); g.quadraticCurveTo(x + q, y + q, x, y + R);
-    g.quadraticCurveTo(x - q, y + q, x - R, y); g.quadraticCurveTo(x - q, y - q, x, y - R); g.fill();
+    const lit = Math.max(0, 1 - Math.abs(n - i) * 0.8) * (drawn < 1 ? 1 : 0);   // the star being reached flares
+    star4(g, x, y, 4.6 * u * r * (tw + 1.6 * lit + 0.35 * glow), light ? '#c9820f' : '#fff3c4', 8 * u * (tw + 2 * glow));
   });
-  g.shadowBlur = 4 * u; g.textAlign = 'center'; g.fillStyle = light ? '#9a3c78' : '#ffd9f2';
-  g.font = `600 ${Math.round(14 * u)}px Poppins, sans-serif`;
-  g.fillText('♑ Capricorn', W / 2, H * 0.86);
+  if (label) {
+    g.shadowBlur = 4 * u; g.textAlign = 'center'; g.fillStyle = light ? '#9a3c78' : '#ffd9f2';
+    g.font = `600 ${Math.round(14 * u)}px Poppins, sans-serif`;
+    g.fillText(label, x0 + W / 2, y0 + H * 0.86);
+  }
+  g.restore();
+}
+function star4(g, x, y, R, color, blur) {                   // four-point sparkle
+  const q = R * 0.22;
+  g.shadowBlur = blur; g.fillStyle = color;
+  g.beginPath(); g.moveTo(x, y - R);
+  g.quadraticCurveTo(x + q, y - q, x + R, y); g.quadraticCurveTo(x + q, y + q, x, y + R);
+  g.quadraticCurveTo(x - q, y + q, x - R, y); g.quadraticCurveTo(x - q, y - q, x, y - R); g.fill();
+}
+
+// tap it: floats to the centre, traces itself, sparkles burst and a star shoots past
+const fx = document.createElement('canvas');
+fx.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4;';
+capri.after(fx);
+const SHOW = 6.5;
+let capT = -99, bits = null;
+capri.style.pointerEvents = 'auto'; capri.style.cursor = 'pointer';
+capri.addEventListener('click', () => {
+  if (now - capT < SHOW) return;
+  capT = now; bits = null;
+  sparkleSfx(16, 84); setTimeout(chimeSfx, 1900);
+});
+function drawCapri() {
+  const g = capri.getContext('2d');
+  g.clearRect(0, 0, capri.width, capri.height);
+  paintCapri(g, 0, 0, capri.width, capri.height, 1, '♑ Capricorn · tap me', 0);
+  drawShow();
+}
+function drawShow() {
+  const t = now - capT, on = t >= 0 && t < SHOW;
+  capri.style.visibility = on ? 'hidden' : 'visible';
+  const pr = Math.min(devicePixelRatio || 1, 2), sw = Math.round(innerWidth * pr), sh = Math.round(innerHeight * pr);
+  if (fx.width !== sw || fx.height !== sh) { fx.width = sw; fx.height = sh; }
+  const g = fx.getContext('2d');
+  g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+  if (!on) return;
+  const move = easeInOut(Math.max(0, Math.min(1, t / 0.9, (SHOW - t) / 0.9)));   // out, hold, back
+  g.fillStyle = light ? `rgba(246,240,252,${0.82 * move})` : `rgba(8,0,22,${0.72 * move})`;
+  g.fillRect(0, 0, innerWidth, innerHeight);
+  const home = capri.getBoundingClientRect();
+  const bw = Math.min(innerWidth * 0.92, innerHeight * 0.7, 520), bh = bw * 0.82;
+  const cx = (innerWidth - bw) / 2, cy = innerHeight * 0.45 - bh / 2;
+  const x = home.left + (cx - home.left) * move, y = home.top + (cy - home.top) * move;
+  const W = home.width + (bw - home.width) * move, H = home.height + (bh - home.height) * move;
+  const drawn = t < 0.9 ? 0 : Math.min(1, (t - 0.9) / 2.0);
+  paintCapri(g, x, y, W, H, t > SHOW - 0.9 ? 1 : drawn, '', move * (drawn >= 1 ? 1 : 0.5));
+  if (drawn >= 1) {
+    const a = Math.max(0, Math.min(1, (t - 2.9) / 0.6, (SHOW - 0.6 - t) / 0.5));
+    if (!bits) bits = Array.from({ length: 90 }, () => ({ a: rand(0, TAU), v: rand(60, 260), r: rand(2, 7), c: ['#ffd86b', '#ff8fd0', '#b89cff', '#ffffff'][Math.floor(rand(0, 4))] }));
+    const k = t - 2.9, ox = innerWidth / 2, oy = cy + bh * 0.38;
+    bits.forEach(b => {
+      const life = Math.max(0, 1 - k / 2.4); if (!life) return;
+      const d = b.v * (1 - Math.exp(-2 * k)) * (bw / 360);
+      g.globalAlpha = life;
+      star4(g, ox + Math.cos(b.a) * d, oy + Math.sin(b.a) * d + 30 * k * k, b.r * (0.6 + 0.4 * Math.sin(now * 9 + b.v)), light && b.c === '#ffffff' ? '#e09a1a' : b.c, 8);
+    });
+    const s = (t - 3.3) / 1.1;                              // shooting star
+    if (s > 0 && s < 1) {
+      const sx = innerWidth * (1.05 - 1.2 * s), sy = innerHeight * (0.12 + 0.2 * s);
+      const tail = g.createLinearGradient(sx, sy, sx + 120, sy - 20);
+      tail.addColorStop(0, light ? 'rgba(224,154,26,.9)' : 'rgba(255,255,255,.9)'); tail.addColorStop(1, 'rgba(255,216,107,0)');
+      g.globalAlpha = Math.sin(Math.PI * s); g.shadowBlur = 0; g.strokeStyle = tail; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 120, sy - 20); g.stroke();
+      star4(g, sx, sy, 9, light ? '#c9820f' : '#fff', 12);
+    }
+    g.globalAlpha = a; g.textAlign = 'center'; g.shadowBlur = 10;
+    g.shadowColor = light ? 'rgba(180,90,200,.35)' : 'rgba(255,120,200,.8)';
+    const fs = Math.min(46, innerWidth * 0.1);
+    g.fillStyle = light ? '#8a4fe0' : '#ffd86b'; g.font = `${fs}px Pacifico, cursive`;
+    g.fillText('Capricorn girl', innerWidth / 2, cy + bh + fs * 0.4);
+    g.fillStyle = light ? '#9a3c78' : '#ffd9f2'; g.font = `italic 400 ${Math.round(fs * 0.4)}px Poppins, sans-serif`;
+    g.fillText('born to climb, made to shine ✨', innerWidth / 2, cy + bh + fs * 1.35);
+    g.globalAlpha = 1;
+  }
 }
 placeCapri();
 document.fonts && document.fonts.ready.then(placeCapri);
