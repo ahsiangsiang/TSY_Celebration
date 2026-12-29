@@ -899,6 +899,7 @@ function drawCapri() {
 function drawShow() {
   const t = now - capT, on = t >= 0 && t < SHOW;
   capri.style.visibility = on ? 'hidden' : 'visible';
+  document.getElementById('envWrap').style.visibility = on ? 'hidden' : '';   // envelope must not cover the caption
   const pr = Math.min(devicePixelRatio || 1, 2), sw = Math.round(innerWidth * pr), sh = Math.round(innerHeight * pr);
   if (fx.width !== sw || fx.height !== sh) { fx.width = sw; fx.height = sh; }
   const g = fx.getContext('2d');
