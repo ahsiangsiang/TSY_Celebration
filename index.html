@@ -830,6 +830,42 @@ function renderFrame() {
   }
 }
 
+// ---------- Capricorn constellation (her sign) ----------
+const capri = document.createElement('canvas');
+capri.style.cssText = 'position:fixed;pointer-events:none;';
+renderer.domElement.after(capri);
+// real star positions, scaled: [x, y, size]
+const CAP = [[1,.05,1.25],[.955,.17,1.35],[.66,.82,.8],[.6,.93,.8],[.22,.63,.95],[0,.2,1.4],[.075,.24,1.05],[.28,.25,.8],[.45,.27,.8]];
+const CAP_LINK = [0,1,2,3,4,5,6,7,8,1];
+function placeCapri() {
+  const w = Math.round(Math.min(innerWidth * 0.34, innerHeight * 0.24, 230)), h = Math.round(w * 0.82);
+  const pr = Math.min(devicePixelRatio || 1, 2);
+  const top = Math.round(document.getElementById('title').getBoundingClientRect().bottom + 6);
+  capri.width = w * pr; capri.height = h * pr;
+  Object.assign(capri.style, { width: w + 'px', height: h + 'px', left: '10px', top: top + 'px' });
+}
+function drawCapri() {
+  const g = capri.getContext('2d'), W = capri.width, H = capri.height, u = W / 200;
+  g.clearRect(0, 0, W, H);
+  const pts = CAP.map(([x, y, r]) => [W * (0.08 + 0.84 * x), H * (0.07 + 0.66 * y), r]);
+  g.lineWidth = Math.max(1, u); g.strokeStyle = light ? 'rgba(138,79,224,.45)' : 'rgba(190,200,255,.4)';
+  g.beginPath(); CAP_LINK.forEach((i, k) => k ? g.lineTo(pts[i][0], pts[i][1]) : g.moveTo(pts[i][0], pts[i][1])); g.stroke();
+  g.shadowColor = light ? 'rgba(224,154,26,.6)' : 'rgba(255,216,107,.95)';
+  pts.forEach(([x, y, r], i) => {
+    const tw = 0.7 + 0.3 * Math.sin(now * (1.6 + i * 0.23) + i * 2.1);
+    const R = 4.6 * u * r * tw, q = R * 0.22;
+    g.shadowBlur = 8 * u * tw; g.fillStyle = light ? '#c9820f' : '#fff3c4';
+    g.beginPath(); g.moveTo(x, y - R);                       // four-point sparkle
+    g.quadraticCurveTo(x + q, y - q, x + R, y); g.quadraticCurveTo(x + q, y + q, x, y + R);
+    g.quadraticCurveTo(x - q, y + q, x - R, y); g.quadraticCurveTo(x - q, y - q, x, y - R); g.fill();
+  });
+  g.shadowBlur = 4 * u; g.textAlign = 'center'; g.fillStyle = light ? '#9a3c78' : '#ffd9f2';
+  g.font = `600 ${Math.round(14 * u)}px Poppins, sans-serif`;
+  g.fillText('♑ Capricorn', W / 2, H * 0.86);
+}
+placeCapri();
+document.fonts && document.fonts.ready.then(placeCapri);
+
 // ---------- Save as picture ----------
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1800); }
 function dataURLtoBlob(u) { const [h, b] = u.split(','), bin = atob(b), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: h.match(/:(.*?);/)[1] }); }
@@ -839,6 +875,9 @@ function savePicture() {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.drawImage(src, 0, 0);
+  drawCapri();
+  const cr = capri.getBoundingClientRect(), sc = W / innerWidth;
+  g.drawImage(capri, cr.left * sc, cr.top * sc, cr.width * sc, cr.height * sc);
   let fs = Math.round(Math.min(W * 0.11, H * 0.075));
   g.textAlign = 'center';
   g.font = `${fs}px Pacifico, cursive`;
@@ -851,13 +890,13 @@ function savePicture() {
   g.shadowBlur = fs * 0.15; g.fillStyle = light ? '#9a3c78' : '#ffd9f2';
   const ds = Math.round(fs * 0.27); g.font = `600 ${ds}px Poppins, sans-serif`;
   if ('letterSpacing' in g) g.letterSpacing = `${Math.round(ds * 0.3)}px`;
-  g.fillText(dateText.toUpperCase(), W / 2, ty + fs * 0.55);
+  g.fillText(dateText.toUpperCase(), W / 2, ty + fs * 0.72);
   if ('letterSpacing' in g) g.letterSpacing = '0px';
   const ws = Math.round(fs * 0.3); g.font = `italic 400 ${ws}px Poppins, sans-serif`;
   const words = wishText.split(' '), lines = []; let line = '';
   for (const w of words) { const tst = line ? line + ' ' + w : w; if (g.measureText(tst).width > W * 0.86 && line) { lines.push(line); line = w; } else line = tst; }
   if (line) lines.push(line);
-  lines.forEach((l, i) => g.fillText(l, W / 2, ty + fs * 0.55 + ws * 1.7 + i * ws * 1.45));
+  lines.forEach((l, i) => g.fillText(l, W / 2, ty + fs * 0.72 + ws * 1.7 + i * ws * 1.45));
   const url = c.toDataURL('image/png');
   const fl = document.getElementById('flash'); fl.style.transition = 'none'; fl.style.opacity = 0.8;
   requestAnimationFrame(() => { fl.style.transition = 'opacity .6s'; fl.style.opacity = 0; });
@@ -1091,6 +1130,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
   bloom.resolution.set(innerWidth, innerHeight);
+  placeCapri();
 });
 
 // ---------- Loop ----------
@@ -1107,6 +1147,7 @@ function loop() {
   bg.rotation.y += dt * 0.01;
   controls.update();
   renderFrame();
+  drawCapri();
   requestAnimationFrame(loop);
 }
 loop();
