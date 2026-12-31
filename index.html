@@ -63,6 +63,10 @@
   #card h2{font-family:'Pacifico',cursive;font-weight:400;color:#d6358a;margin:0 0 .5em;font-size:26px}
   #ltext{font-size:15px;line-height:1.75;white-space:pre-line}
   #lsign{text-align:right;font-family:'Pacifico',cursive;color:#8a4fe0;margin:1.1em 0 0;font-size:18px}
+  #song{margin-top:14px;text-align:center}
+  #songBtn{border:none;border-radius:999px;padding:10px 18px;cursor:pointer;font:600 14px 'Poppins',sans-serif;color:#fff;background:linear-gradient(135deg,#ff7ab8,#b36bff)}
+  #song iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+  #song a{display:block;margin-top:6px;font-size:12px;color:#8a4fe0}
   #lclose{position:absolute;top:6px;right:12px;border:none;background:none;font-size:28px;line-height:1;color:#c0789a;cursor:pointer}
   #pwCard{display:none;position:relative;z-index:22;width:min(82vw,320px);box-sizing:border-box;padding:24px 22px 18px;border-radius:18px;text-align:center;
     background:#fffaf3;color:#4a2a3a;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(255,150,210,.5)}
@@ -129,7 +133,7 @@
   <div id="pwCard"><div class="pwLock">🔒</div><p class="pwT">This letter is locked</p>
     <input id="pwIn" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Password">
     <p class="pwHint">Hint: your car plate 🚗</p><button id="pwGo">Open ✨</button><p id="pwMsg"></p><a id="wa" href="https://wa.me/?text=Hi%20LS%20%F0%9F%91%8B" target="_blank" rel="noopener">LS is here 💬</a></div>
-  <div id="card"><button id="lclose" aria-label="Close">×</button><h2>For you ✨</h2><div id="ltext"></div><p id="lsign"></p></div>
+  <div id="card"><button id="lclose" aria-label="Close">×</button><h2>For you ✨</h2><div id="ltext"></div><p id="lsign"></p><div id="song"></div></div>
 </div>
 <div id="rmenu">
   <button data-r="carousel">🎠 Carousel ride</button>
@@ -1221,6 +1225,7 @@ function setSound(on) {
     startDrone();
     clearInterval(schedTimer); schedTimer = setInterval(schedule, 60);
     sparkleSfx(6);
+    if (songOn) actx.suspend();
   } else if (actx) { clearInterval(schedTimer); actx.suspend(); }
 }
 const bSound = document.getElementById('bSound'), tapMusic = document.getElementById('tapMusic');
@@ -1236,10 +1241,10 @@ else {
   };
   ['pointerdown', 'touchend', 'keydown'].forEach(t => addEventListener(t, firstTouch, true));
 }
-document.addEventListener('visibilitychange', () => { if (!actx || !soundOn) return; document.hidden ? actx.suspend() : actx.resume(); });
+document.addEventListener('visibilitychange', () => { if (!actx || !soundOn) return; document.hidden || songOn ? actx.suspend() : actx.resume(); });
 
 // ---------- Private letter: encrypted, opens only with the password ----------
-const SEALED = {"s":"+TjUjR4O2BVDFds6CrgZBg==","i":"gIt3BGIPnX3YjzBm","c":"Guen84U4cRjPWjUEPmvIOptmK8uCs/zvPsQuy/TcxYv/FxAqbuGlXq74VUrJcxDHr0vuLHOGVNLoWyEsih6CfgpbYIWc0p9cXomPQBUlaXRjdlqLfCJz5Tyqhm+Ho6a1avkb4JCVSIa5Q12J7cpIWXkg43rU+TxDPevS2rQslIP9l0mfWBX9QgA1qm9PmEM/iV87wn/XW880gNy+q0n3o7l2zz7KOF5x9qfP97N3sJKeETAiuz67tf0U5RnlRxqZPhVx3XNcvJNink0n2rblKTSR2b9nmqNdxrHOpceqhsSQk8rPsXxDsIOqIotXdF0E1/UoJB9UVCO22eP/ZpXFn0NHMoejdHZlEEl80sYVu7d3zKzHIqM8/i+yDMn8p9taE8aoWbj31rsEDsqnATSMJFUi1cAHXPSm7QSWipq7GwQgnL2mqUwZAF4TOWuGkcoqk2edx1eUrDy7uKOVLR/QuQ+RRVyJRezGNMYk3ZfCBhW8N8CZfmI5zQEZX6gsqNB7fwxgYCvMftYUh0yKGUDmmR5im5JzZj9d6FHcx8Jdlt1X8z1qyidxjCl8mMQ/6oldAUuSo3ebpYr6p24PBXCg1AHsfBvD45ByfIhccvnyreGDt1bowoXHkz9k4XyPjsIE+b13UlbNkBmBWdRTnmYOdg1rEcjTchMVldp9HC5tfI6MJwJrVB/UIpw+CNow0zoutmZNkCwyWq8r0ovumbIk6pghm3mw89ajZ6gtCmW1l1AtMheUywh0p5cb3CC02UyK9N82ASmZY1R0V1jgqsOO3Q30nQ5dLOpTyqu2NZtqBAUv5CeICilH6WhI6IKsDpZQKD4YQO9/MK7dHdPOqJXBWJmOrZBMlFepIeVLQMBatM3rSdCEjTrA/ai89qJ6C9OJ/Fm+P392UqN89pTsP0Ow7eyoKIPq5ijb5CNtNTUzuspVfsThAYmGk00LkHH/dPCSGTEK+HFF4LQrW/1mqGF70y64JvGAaZY1B+XwKhTHnJAR60oImRMXfCzpqOir5Vm206iga6GR1ksNXQvpBuUTQm/2RDXOxF4LaZgWelXj1Qj3qj0Qe/dpVmUvBwDpYIWx9WWNb+zBelCGRccFYe+gXiGlxUoAftVPMvMCQs3mYwKwmBA+vMGHeDIMb51XtXIGref5WnGxuirukPQMeJduMyV+cPvETpg2Tgud/vqfgSGecI/lkfuifJtvasBdkgFeFM+aOiNMrDruGCEunpP4aumJQhFQYnHbkUEcZHjJwoLTuKHWY7dU1ATeRgeBC+FASj/Y9qvOhfTJMRRcrJL529iwFfQ2bSiM6t8ht+GXBuwIs9H4cuAgwavIRzm/7Ob6hLhf2khnMOqudeYRVd8iBoKzn50YSBjNul1tS1XJ8kOTsHBksfgpxUHg5+a/pjjFkg9J0yhLw7MC7yAWwTnDw21Ls/1KHuwAWUKYSw2tJRwzrrxmCpNQorueUYhGQuQ2AbRoceAExtnpTG9wx8amoeynOy5zbThKjghK9nhL2bimxBsuZ3L2kIQP1MdRQ3uwGFxqqfrDD9RUVWIRmKyJ7blELPCwbJWh48fPYgq8A4RO0Lrhb7KvHaw3Ta63gjR8F8B6GEGZI+mebC1907YeaKjUtZYD+fCv95qhG+2FlTYkfYGr+ycUBm5nRgTGn7rOE22NhWexI7MXrmsNiO9d05Aiv6CArBNWXFC4qerNpk5Z8QI8VvYUugXBdJ+JjQ=="};
+const SEALED = {"s":"Eh94LjOaio3z9KsnXYaiCQ==","i":"L9GlhOhMRjDiquos","c":"1TczJmj+RSh/7IJWxq1MAAXELp+LvRxpqHpj16x67cR3MipxjL8O13KRPvHbEFRfh8J4GIKjfjFD0EBAD8irS801dqOw7inczRPKdfOXyDPSG7g+NamesG1sbhJusIiChaH0ENAB45uy8lNH4F8lMzV6oXLAPjCRScIua7F0jFYBbPNpe/S/XCV8jf8Okq6nOYBvk6rm7Hh9W7cOtZVQs3OqfUGdt0IhoVtniP6jXFC4i495G5tYu0Ed9kXruJ1i230wYjT6hXY2B1E8HRr+V4y8IUgyoUuCX56FrYngpEVWeITuXt0zdInWmN7oa5QWpuCyUR58HefisSTMF3UK5LrsCcNCIhEC+nnkD1t6ce4vdcwBtvl/dPuYWtj1ipbSDGL3tkNlkXIznpR+DUibwAKurniu/s2ISFHNe8q5t0nH3roM2I1iLjBnoBjbT2CpFNSDHRMuz1UgRh3tkt1qe6gT+PDLTaClIXi3Xsi1WMcfDcJ8+Zc18BQ0f1kmwqsoCwKc6SIW5GHvrnLRW8YHHQaonNJ4JusIfLqcEN6vwEKSO7lUtrNS/ZG3fMczOgm/FktqiuxKA+WS8dLqhb23e/UONoJCT9VZWD6CgkLgflc4mlYvS4jfsUKxT46PUNNZRJUcuUbjm67WO8C03Ag3xg61HaH9QcALZJ8wTFjShWAQvwpGQzAyESwiuDZRuuZrnNklVU0k8EAd6EJhP9v+wPagUChO1BBDZnxjcweKAiUg/1gaHlhJ1gh4nG+MxvC5nvxw+Iv+CgL9Xszeh0Ezwxg+HIskQdMYnPmNdNw5po7iopPmDGeBpQ+oDaPHRVu15wxKJDU+YHsHcO3OooQQuetFy7VuCo/idrkqvM9/YTZhGb/RJaIov7rV5SOUXiTtvXtDhv8kWxUhNfkscMH0s38wK+P768f0L69p9uusrxsTFHB7ChH+a9znVkMmndAwOebHx4tJ0CaK95wPhTKe7Z+HPIhNO3icIYknVFV3p9C83k0zrMNntY7CWs1TKXWXyXdMp8W6qj+lIxb05k+kVG9KnI57LVZVAQtT+d2PjJS+n0C0J1QL1xhFQWBD6cuL5FFp1OrNSYc8nPIk6tCIrGlVHxCdapm9nOoyYfGMYLcFbNQX0DMllXE12K30rak/VhGGRmezgT8mUKxTZWgsUtaH5ECC6fDVe+J9Ce5p7ym8GJpffgKmBi1Au95d0LWCPasWVK/v+pBpafJCBwrVctQT3t91hFnBdWDaTVJpTeauCyqDaaEWqpSfgWvH9IzXaHoa6Bg3QlxeTiOZUu+roEBn1e2Gx22dYEa5w1Sw7XaL8mn8cWlX57jxxLaJWM+KDiFqcIuCxO79FSjjGEDEVOJOZfPx14i7KsM4d3E6Iv8CfrLMBxahNqX/aI0RLu+/WJa5j2U0u45rNUknOe6V1T26HqM/bHSQf1jIH17/AIZKrwwWWNcmNo172Yq9fQafocfU7aDIpH82CL4h17AEj8TX+NvPN8YBFzpyGAW55bVipG+Dm3h8nMnMyn8FxNG92Kbz0IZ4HfVyMl52ciyNp2tnJhUB4etnIhxQ0OzA01rAs9Gtal1OrZ6mAi+CvVy0dUlw3ip+iwgUOb1ddovL3wePVXnikokxnX6WZcw3CroXPah2ZuPrkEmGj/Gs8JdNFumtNcuaAUDe5v3DzyFG+iTAIS16dBT60MvyKbAAK0oxZqosCUpY6tbYc6UQPUnN50NfdQWdKpuIXWN2he0HzGKTTRdMiQmdBId9xkqqBVg5kGZ41g9KZ1UKR+EbCaxStTxsNRal5Jh/gcqfpCNQGKv8/6sGp9iEfYKcVJBmI/mWklRtxve0Ht9hwPM3w50scWjlZRVODmFeDTU31YBSlSNZRclmpQhNYlWGfiDvV0i6gpmMvCj9d6zJKAMbsLnw"};
 const b64 = x => Uint8Array.from(atob(x), ch => ch.charCodeAt(0));
 async function unseal(pw) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
@@ -1271,6 +1276,7 @@ async function tryOpen() {
     const d = await unseal(pw);
     document.getElementById('ltext').textContent = d.t;
     document.getElementById('lsign').textContent = d.s;
+    showSong(d.v);
     unlocked = true; pwIn.blur(); playLetter();
   } catch (e) {
     pwMsg.textContent = 'Not quite… try again 💭';
@@ -1279,7 +1285,25 @@ async function tryOpen() {
 }
 document.getElementById('pwGo').onclick = tryOpen;
 pwIn.addEventListener('keydown', e => { if (e.key === 'Enter') tryOpen(); });
-function closeLetter() { letterTimers.forEach(clearTimeout); letter.className = ''; }
+function closeLetter() { letterTimers.forEach(clearTimeout); letter.className = ''; stopSong(); }
+// song inside the letter: the player loads only when she taps, and the background music pauses for it
+let songOn = false, songId = '';
+function showSong(id) {
+  if (!id) return;
+  songId = id; songOn = false;
+  const box = document.getElementById('song');
+  box.innerHTML = '<button id="songBtn">▶ Play a song for you 🎵</button>';
+  document.getElementById('songBtn').onclick = () => {
+    songOn = true; if (actx) actx.suspend();
+    box.innerHTML = `<iframe src="https://www.youtube.com/embed/${songId}?autoplay=1&playsinline=1" title="Song" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      <a href="https://music.youtube.com/watch?v=${songId}" target="_blank" rel="noopener">Not playing? Open in YouTube Music</a>`;
+  };
+}
+function stopSong() {
+  const was = songOn; songOn = false;
+  if (songId) showSong(songId);                        // removes the player
+  if (was && actx && soundOn) actx.resume();
+}
 document.getElementById('lclose').onclick = closeLetter;
 letter.addEventListener('click', e => { if (e.target === letter) closeLetter(); });
 
